@@ -1,0 +1,67 @@
+export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'bmp' | 'ico';
+export type FilterName = 'grayscale' | 'sepia' | 'invert' | 'blur' | 'brightness' | 'contrast' | 'saturate';
+
+export const MIME: Record<ImageFormat, string> = {
+  png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', bmp: 'image/bmp', ico: 'image/x-icon',
+};
+export const EXT: Record<ImageFormat, string> = { png: '.png', jpeg: '.jpg', webp: '.webp', bmp: '.bmp', ico: '.ico' };
+
+export interface Crop { x: number; y: number; width: number; height: number }
+
+export function fitSize(w: number, h: number, o: { width?: number; height?: number; percent?: number; keepAspect?: boolean }) {
+  if (o.percent) return { width: Math.max(1, Math.round((w * o.percent) / 100)), height: Math.max(1, Math.round((h * o.percent) / 100)) };
+  const keep = o.keepAspect !== false;
+  let width = o.width && o.width > 0 ? o.width : undefined;
+  let height = o.height && o.height > 0 ? o.height : undefined;
+  if (!width && !height) return { width: w, height: h };
+  if (keep) {
+    if (width && height) {
+      const scale = Math.min(width / w, height / h);
+      return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+    }
+    if (width) return { width, height: Math.max(1, Math.round((h * width) / w)) };
+    return { width: Math.max(1, Math.round((w * height!) / h)), height: height! };
+  }
+  return { width: width ?? w, height: height ?? h };
+}
+
+export function rotatedSize(w: number, h: number, deg: number) {
+  const q = (((Math.round(deg / 90) % 4) + 4) % 4);
+  return q % 2 ? { width: h, height: w } : { width: w, height: h };
+}
+
+export function clampCrop(c: Crop, w: number, h: number): Crop {
+  const x = Math.min(Math.max(0, Math.round(c.x)), w - 1);
+  const y = Math.min(Math.max(0, Math.round(c.y)), h - 1);
+  return {
+    x, y,
+    width: Math.max(1, Math.min(Math.round(c.width), w - x)),
+    height: Math.max(1, Math.min(Math.round(c.height), h - y)),
+  };
+}
+
+export function filterCss(name: FilterName, amount: number): string {
+  if (name === 'blur') return `blur(${amount}px)`;
+  return `${name}(${amount}%)`;
+}
+
+export function outputName(name: string, fmt: ImageFormat, suffix = ''): string {
+  const base = name.replace(/\.[^.]+$/, '') || 'image';
+  return `${base}${suffix}${EXT[fmt]}`;
+}
+
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(2)} MB`;
+}
+
+export function formatFromMime(mime: string): ImageFormat | null {
+  const m = mime.toLowerCase();
+  if (m === 'image/png') return 'png';
+  if (m === 'image/jpeg' || m === 'image/jpg') return 'jpeg';
+  if (m === 'image/webp') return 'webp';
+  if (m === 'image/bmp') return 'bmp';
+  if (m === 'image/x-icon' || m === 'image/vnd.microsoft.icon') return 'ico';
+  return null;
+}

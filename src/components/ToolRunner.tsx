@@ -12,6 +12,9 @@ const loaders: Record<EngineId, Loader> = {
   generator: () => import('../engines/generator/Ui'),
   regex: () => import('../engines/regex/Ui'),
   diff: () => import('../engines/diff/Ui'),
+  image: () => import('../engines/image/Ui'),
+  favicon: () => import('../engines/favicon/Ui'),
+  'image-base64': () => import('../engines/image-base64/Ui'),
 };
 
 interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; accepts?: string[] }
