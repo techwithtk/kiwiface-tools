@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kiwiface.com/sitemap.xml

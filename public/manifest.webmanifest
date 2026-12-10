@@ -1,0 +1,9 @@
+{
+  "name": "KiwiFace",
+  "short_name": "KiwiFace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#689f38",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
