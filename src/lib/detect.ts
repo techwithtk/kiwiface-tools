@@ -8,7 +8,9 @@ export function fileExt(name: string): string {
 export function toolsForFile(entries: SearchEntry[], file: { name: string; type: string }): SearchEntry[] {
   const ext = fileExt(file.name);
   const mime = file.type.toLowerCase();
-  return entries.filter((e) =>
+  const exact = (e: SearchEntry) => e.accepts?.some((a) => (a.startsWith('.') ? a === ext : a === mime)) ?? false;
+  const matches = entries.filter((e) =>
     e.accepts?.some((a) => (a.startsWith('.') ? a === ext : a.endsWith('/') ? mime.startsWith(a) : a === mime)),
   );
+  return [...matches.filter(exact), ...matches.filter((e) => !exact(e))];
 }

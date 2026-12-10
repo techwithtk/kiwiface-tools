@@ -11,7 +11,7 @@ export default function DropZone() {
   async function take(f?: File | null) {
     if (!f) return;
     setFile(f);
-    setMatches(toolsForFile(await loadIndex(), f));
+    setMatches(toolsForFile(await loadIndex(), f).slice(0, 12));
   }
 
   return (

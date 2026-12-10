@@ -14,4 +14,8 @@ describe('detect', () => {
     expect(toolsForFile(list, { name: 'x.json', type: 'application/json' }).map((x) => x.slug)).toEqual(['a']);
     expect(toolsForFile(list, { name: 'p.png', type: 'image/png' }).map((x) => x.slug)).toEqual(['b']);
   });
+  it('puts exact format matches first', () => {
+    const list = [t('generic', ['image/']), t('png-to-jpg', ['.png', 'image/png'])];
+    expect(toolsForFile(list, { name: 'p.png', type: 'image/png' }).map((x) => x.slug)).toEqual(['png-to-jpg', 'generic']);
+  });
 });

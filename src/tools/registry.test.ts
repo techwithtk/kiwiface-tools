@@ -7,6 +7,9 @@ describe('registry', () => {
   it('has at least 50 developer tools', () => {
     expect(tools.filter((t) => t.category === 'developer').length).toBeGreaterThanOrEqual(50);
   });
+  it('has at least 40 image tools', () => {
+    expect(tools.filter((t) => t.category === 'image').length).toBeGreaterThanOrEqual(40);
+  });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');
