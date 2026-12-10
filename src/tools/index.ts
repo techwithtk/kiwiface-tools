@@ -1,10 +1,11 @@
 import { developerTools } from './developer';
 import { imageTools } from './image';
+import { pdfTools } from './pdf';
 import { validateRegistry } from './validate';
 import type { CategoryId, ToolDef } from './types';
 import type { SearchEntry } from '../lib/search';
 
-export const tools: ToolDef[] = [...imageTools, ...developerTools];
+export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...developerTools];
 validateRegistry(tools);
 
 const bySlug = new Map(tools.map((t) => [t.slug, t]));

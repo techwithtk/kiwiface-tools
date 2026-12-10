@@ -10,6 +10,13 @@ describe('registry', () => {
   it('has at least 40 image tools', () => {
     expect(tools.filter((t) => t.category === 'image').length).toBeGreaterThanOrEqual(40);
   });
+  it('has at least 25 PDF tools', () => {
+    expect(tools.filter((t) => t.category === 'pdf').length).toBeGreaterThanOrEqual(25);
+  });
+  it('every PDF page-op tool uses a known op', () => {
+    const known = ['merge', 'split', 'extract', 'delete', 'organize', 'reverse', 'rotate', 'numbers', 'watermark', 'metadata', 'strip-metadata', 'images', 'blank', 'flatten', 'crop', 'resize', 'info'];
+    for (const t of tools.filter((t) => t.engine === 'pdf')) expect(known, t.slug).toContain(t.params.op);
+  });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');
