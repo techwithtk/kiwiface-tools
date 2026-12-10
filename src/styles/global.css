@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-kiwi-50: #f3f9ec;
+  --color-kiwi-100: #e2f1d0;
+  --color-kiwi-500: #7cb342;
+  --color-kiwi-600: #689f38;
+  --color-kiwi-700: #558b2f;
+  --color-kiwi-900: #2f4f17;
+}
+
+html { color-scheme: light dark; }
