@@ -1,0 +1,35 @@
+import type { ComponentType } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import type { EngineId } from '../engines/ids';
+import type { EngineProps } from '../engines/types';
+import { addRecent } from '../lib/storage';
+import { ErrorNote } from './ui';
+
+type Loader = () => Promise<{ default: ComponentType<EngineProps> }>;
+
+const loaders: Record<EngineId, Loader> = {
+  'text-transform': () => import('../engines/text-transform/Ui'),
+  generator: () => import('../engines/generator/Ui'),
+  regex: () => import('../engines/regex/Ui'),
+  diff: () => import('../engines/diff/Ui'),
+};
+
+interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; accepts?: string[] }
+
+export default function ToolRunner({ engine, params, slug, accepts }: Props) {
+  const [Comp, setComp] = useState<ComponentType<EngineProps> | null>(null);
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    addRecent(slug);
+    loaders[engine]()
+      .then((m) => setComp(() => m.default))
+      .catch(() => setErr('This tool failed to load. Check your connection and reload the page.'));
+  }, [engine, slug]);
+
+  return (
+    <div data-tool-root={slug}>
+      {err ? <ErrorNote>{err}</ErrorNote> : Comp ? <Comp params={params} accepts={accepts} /> : <p class="text-sm text-zinc-500">Loading tool…</p>}
+    </div>
+  );
+}
