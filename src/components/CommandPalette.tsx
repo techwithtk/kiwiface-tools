@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { searchTools, type SearchEntry } from '../lib/search';
 
 let cache: Promise<SearchEntry[]> | null = null;
-export const loadIndex = () => (cache ??= fetch('/search-index.json').then((r) => r.json()));
+export const loadIndex = (): Promise<SearchEntry[]> => (cache ??= fetch('/search-index.json').then((r) => r.json()));
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
