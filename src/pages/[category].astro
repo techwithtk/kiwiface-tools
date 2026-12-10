@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { CATEGORIES } from '../tools/categories';
+import { toolsIn } from '../tools';
+
+export function getStaticPaths() {
+  return CATEGORIES.filter((c) => toolsIn(c.id).length > 0).map((c) => ({ params: { category: c.id }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const list = toolsIn(cat.id);
+---
+<Base title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`}>
+  <h1 class="text-3xl font-bold">{cat.icon} {cat.name} tools</h1>
+  <p class="text-zinc-500 mt-2">{cat.description}</p>
+  <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {list.map((t) => <li><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
+  </ul>
+</Base>

@@ -1,4 +1,35 @@
 ---
-import '../styles/global.css';
+import Base from '../layouts/Base.astro';
+import DropZone from '../components/DropZone';
+import ToolCard from '../components/ToolCard.astro';
+import { CATEGORIES } from '../tools/categories';
+import { tools, toolsIn } from '../tools';
+
+const cats = CATEGORIES.map((c) => ({ ...c, count: toolsIn(c.id).length })).filter((c) => c.count > 0);
+const popular = tools.slice(0, 12);
 ---
-<html lang="en"><body class="p-8"><h1 class="text-kiwi-600 text-3xl">KiwiFace</h1></body></html>
+<Base title="KiwiFace: free tools that run in your browser" description={`${tools.length} free tools for developers, images and PDFs. No upload, no sign-up. Everything runs on your device.`}>
+  <section class="text-center grid gap-4 py-8">
+    <h1 class="text-4xl md:text-5xl font-bold">Free tools. <span class="text-kiwi-600">Right in your browser.</span></h1>
+    <p class="text-lg text-zinc-600 dark:text-zinc-400">{tools.length} tools. No upload, no sign-up, no watermark. Open source.</p>
+  </section>
+  <DropZone client:visible />
+  <section class="mt-12 grid gap-4">
+    <h2 class="text-2xl font-semibold">Categories</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {cats.map((c) => (
+        <li><a href={`/${c.id}/`} class="block rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 hover:border-kiwi-500">
+          <span class="text-2xl">{c.icon}</span>
+          <p class="font-semibold mt-2">{c.name} <span class="text-sm text-zinc-500">({c.count})</span></p>
+          <p class="text-sm text-zinc-500">{c.description}</p>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+  <section class="mt-12 grid gap-4">
+    <h2 class="text-2xl font-semibold">Popular tools</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {popular.map((t) => <li><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
+    </ul>
+  </section>
+</Base>

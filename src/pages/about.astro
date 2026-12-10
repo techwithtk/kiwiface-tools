@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { tools } from '../tools';
+---
+<Base title="About KiwiFace" description="KiwiFace is a free, open-source set of tools that run entirely in your browser.">
+  <article class="max-w-3xl grid gap-4 leading-relaxed">
+    <h1 class="text-3xl font-bold">About KiwiFace</h1>
+    <p>KiwiFace is {tools.length} free tools for everyday file and data jobs. Every tool runs in your browser, so your files and text never leave your device.</p>
+    <p>No account, no watermark, no daily limit. The code is open source under AGPL-3.0, so anyone can check that nothing is uploaded.</p>
+    <h2 id="sponsor" class="text-2xl font-semibold mt-6">Sponsor KiwiFace</h2>
+    <p>KiwiFace is funded by sponsors. Sponsors get a logo and link in the site footer. Get in touch through the project's GitHub page.</p>
+  </article>
+</Base>

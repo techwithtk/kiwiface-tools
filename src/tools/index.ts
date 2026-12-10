@@ -1,0 +1,14 @@
+import { developerTools } from './developer';
+import { validateRegistry } from './validate';
+import type { CategoryId, ToolDef } from './types';
+import type { SearchEntry } from '../lib/search';
+
+export const tools: ToolDef[] = [...developerTools];
+validateRegistry(tools);
+
+const bySlug = new Map(tools.map((t) => [t.slug, t]));
+export const toolBySlug = (slug: string) => bySlug.get(slug);
+export const toolsIn = (cat: CategoryId) => tools.filter((t) => t.category === cat);
+
+export const searchEntries = (): SearchEntry[] =>
+  tools.map(({ slug, title, category, summary, keywords, accepts }) => ({ slug, title, category, summary, keywords, accepts }));
