@@ -4,6 +4,7 @@ import ToolCard from '../components/ToolCard.astro';
 import { CATEGORIES } from '../tools/categories';
 import { toolsIn } from '../tools';
 import { QUANTITIES } from '../engines/unit/units';
+import { svg, TINTS } from '../components/icons';
 
 export function getStaticPaths() {
   return CATEGORIES.filter((c) => toolsIn(c.id).length > 0).map((c) => ({ params: { category: c.id }, props: { cat: c } }));
@@ -14,15 +15,24 @@ const list = toolsIn(cat.id);
 const groups = cat.id === 'converter'
   ? QUANTITIES.map((q) => ({ name: q.name, items: list.filter((t) => t.params.quantity === q.id) })).filter((g) => g.items.length)
   : [{ name: '', items: list }];
+const tint = TINTS[cat.id];
 ---
-<Base title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`}>
-  <h1 class="text-3xl font-bold">{cat.icon} {cat.name} tools</h1>
-  <p class="text-zinc-500 mt-2">{cat.description}</p>
+<Base active={cat.id} crumbs={[{ label: cat.name }]} title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`}>
+  <header class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 items-center">
+    <span class="grid place-items-center size-16 md:size-20 rounded-2xl" style={`background:${tint.bg};color:${tint.fg}`} set:html={svg(cat.id, 36)} />
+    <h1 class="display text-[clamp(2.8rem,6vw,5rem)]">{cat.name} tools</h1>
+    <p class="col-span-2 text-xl text-mute max-w-2xl">{cat.description} <span class="text-ink font-semibold">{list.length} tools</span>, all running in your browser.</p>
+  </header>
+  {groups.length > 1 && (
+    <nav aria-label="Jump to group" class="mt-8 flex flex-wrap gap-2">
+      {groups.map((g) => <a href={`#${g.name.toLowerCase().replace(/\s+/g, '-')}`} class="rounded-full border border-line bg-panel px-3 py-1 text-sm hover:border-kiwi-500">{g.name} <span class="text-mute tabular-nums">{g.items.length}</span></a>)}
+    </nav>
+  )}
   {groups.map((g) => (
-    <section class="mt-8">
-      {g.name && <h2 class="text-xl font-semibold mb-3" id={g.name.toLowerCase().replace(/\s+/g, '-')}>{g.name} <span class="text-sm font-normal text-zinc-500">({g.items.length})</span></h2>}
-      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {g.items.map((t) => <li><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
+    <section class="mt-10">
+      {g.name && <h2 class="text-2xl font-bold tracking-tight mb-2 scroll-mt-20" style="font-stretch: 85%" id={g.name.toLowerCase().replace(/\s+/g, '-')}>{g.name} <span class="text-base font-normal text-mute">{g.items.length}</span></h2>}
+      <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-line">
+        {g.items.map((t) => <li class="border-b border-line"><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
       </ul>
     </section>
   ))}

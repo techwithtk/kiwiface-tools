@@ -6,12 +6,12 @@ import { loadIndex } from './CommandPalette';
 function Section({ title, items }: { title: string; items: SearchEntry[] }) {
   return (
     <section class="grid gap-3">
-      <h2 class="text-xl font-semibold">{title}</h2>
+      <h2 class="display text-4xl">{title}</h2>
       {items.length ? (
-        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((t) => <li key={t.slug}><a class="block rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 hover:border-kiwi-500" href={`/tools/${t.slug}/`}><span class="font-medium">{t.title}</span><br /><span class="text-sm text-zinc-500">{t.summary}</span></a></li>)}
+        <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-line">
+          {items.map((t) => <li key={t.slug} class="border-b border-line"><a class="group block py-3.5" href={`/tools/${t.slug}/`}><span class="font-semibold text-[17px] group-hover:underline underline-offset-4 decoration-kiwi-500 decoration-2">{t.title}</span><span class="block text-[15px] text-mute line-clamp-2">{t.summary}</span></a></li>)}
         </ul>
-      ) : <p class="text-sm text-zinc-500">Nothing yet.</p>}
+      ) : <p class="text-mute">Nothing here yet. Open any tool and it shows up here.</p>}
     </section>
   );
 }

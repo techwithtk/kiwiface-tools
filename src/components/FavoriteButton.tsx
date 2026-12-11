@@ -6,7 +6,7 @@ export default function FavoriteButton({ slug }: { slug: string }) {
   useEffect(() => setOn(getFavorites().includes(slug)), [slug]);
   return (
     <button type="button" aria-pressed={on} onClick={() => setOn(toggleFavorite(slug))}
-      class="rounded-lg border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
+      class={`rounded-xl border px-4 py-2 font-semibold cursor-pointer ${on ? 'border-kiwi-500 bg-lime text-ink' : 'border-line bg-panel hover:border-kiwi-500'}`}>
       {on ? '★ Favorited' : '☆ Favorite'}
     </button>
   );

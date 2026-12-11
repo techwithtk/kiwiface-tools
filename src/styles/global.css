@@ -1,12 +1,73 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
 
+/* KiwiFace palette: the inside of a kiwi. Pale flesh paper, olive-skin ink,
+   ripe green for actions, a lime marker for highlights. */
 @theme {
-  --color-kiwi-50: #f3f9ec;
-  --color-kiwi-100: #e2f1d0;
-  --color-kiwi-500: #7cb342;
-  --color-kiwi-600: #689f38;
-  --color-kiwi-700: #558b2f;
-  --color-kiwi-900: #2f4f17;
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f4f7ec;
+  --color-panel: #fbfcf6;
+  --color-line: #dbe3c8;
+  --color-ink: #1d2811;
+  --color-mute: #5b6949;
+  --color-skin: #8a6a45;
+  --color-lime: #e2f48f;
+
+  --color-kiwi-50: #eef6e0;
+  --color-kiwi-100: #dcedc0;
+  --color-kiwi-500: #7db72f;
+  --color-kiwi-600: #5f9622;
+  --color-kiwi-700: #4a7719;
+  --color-kiwi-900: #2a4210;
+
+  /* Tool UIs use zinc; tint it toward olive so every tool matches the shell. */
+  --color-zinc-50: #f7f9f1;
+  --color-zinc-100: #eef2e4;
+  --color-zinc-200: #dbe3c8;
+  --color-zinc-300: #c4cfae;
+  --color-zinc-400: #9aa88a;
+  --color-zinc-500: #6b7a58;
+  --color-zinc-600: #515f40;
+  --color-zinc-700: #3a462c;
+  --color-zinc-800: #2c3820;
+  --color-zinc-900: #19210f;
+  --color-zinc-950: #12180b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #12180b;
+    --color-panel: #19210f;
+    --color-line: #2c3820;
+    --color-ink: #eef3e2;
+    --color-mute: #9aa88a;
+    --color-lime: #46590f;
+  }
 }
 
 html { color-scheme: light dark; }
+body { font-optical-sizing: auto; }
+
+/* Display type: heavy, slightly condensed, tight. Page titles only. */
+.display {
+  font-weight: 800;
+  font-stretch: 88%;
+  letter-spacing: -0.028em;
+  line-height: 0.94;
+}
+
+/* Highlighter stroke behind a short phrase. */
+.mark {
+  background: linear-gradient(transparent 20%, var(--color-lime) 20%, var(--color-lime) 90%, transparent 90%);
+  padding-inline: 0.06em;
+  box-decoration-break: clone;
+}
+
+:focus-visible { outline: 2px solid var(--color-kiwi-500); outline-offset: 2px; }
+
+/* The kiwi-slice drop target turns its seeds when a file is dragged over it. */
+@media (prefers-reduced-motion: no-preference) {
+  .kiwi-seeds { transition: transform 700ms cubic-bezier(.2,.8,.2,1); transform-origin: 50% 50%; transform-box: fill-box; }
+  .kiwi-drop[data-over='true'] .kiwi-seeds { transform: rotate(36deg) scale(1.05); }
+}

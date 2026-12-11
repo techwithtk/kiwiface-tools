@@ -1,36 +1,76 @@
 ---
 import Base from '../layouts/Base.astro';
 import DropZone from '../components/DropZone';
-import ToolCard from '../components/ToolCard.astro';
 import { CATEGORIES } from '../tools/categories';
 import { tools, toolsIn, toolBySlug } from '../tools';
+import { svg, TINTS } from '../components/icons';
 
-const cats = CATEGORIES.map((c) => ({ ...c, count: toolsIn(c.id).length })).filter((c) => c.count > 0);
+const cats = CATEGORIES.map((c) => ({ ...c, list: toolsIn(c.id) })).filter((c) => c.list.length > 0);
 const POPULAR = ['merge-pdf', 'compress-pdf', 'image-compressor', 'jpg-to-pdf', 'pdf-to-jpg', 'image-resizer', 'percentage-calculator', 'cm-to-inches', 'kg-to-lbs', 'celsius-to-fahrenheit', 'bmi-calculator', 'json-formatter', 'qr-code-generator', 'word-counter', 'color-picker', 'sql-formatter'];
 const popular = POPULAR.map(toolBySlug).filter((t) => t !== undefined);
+const count = tools.length.toLocaleString('en-US');
 ---
-<Base title="KiwiFace: free tools that run in your browser" description={`${tools.length} free tools for PDFs, images, text, colours, QR codes, unit conversions, calculators and developers. No upload, no sign-up. Everything runs on your device.`}>
-  <section class="text-center grid gap-4 py-8">
-    <h1 class="text-4xl md:text-5xl font-bold">Free tools. <span class="text-kiwi-600">Right in your browser.</span></h1>
-    <p class="text-lg text-zinc-600 dark:text-zinc-400">{tools.length} tools. No upload, no sign-up, no watermark. Open source.</p>
+<Base active="home" title="KiwiFace: free tools that run in your browser" description={`${tools.length} free tools for PDFs, images, text, colours, QR codes, unit conversions, calculators and developers. No upload, no sign-up. Everything runs on your device.`}>
+  <section class="grid gap-10 lg:grid-cols-[1.25fr_1fr] items-center pb-6">
+    <div class="grid gap-6">
+      <h1 class="display text-[clamp(3rem,6.6vw,5.6rem)]">
+        {count} free tools.<br /><span class="mark">Nothing uploaded.</span>
+      </h1>
+      <p class="max-w-xl text-xl leading-snug text-mute">
+        Merge PDFs, shrink images, convert units, format code and more. Every tool runs inside your browser, so your files never leave this device.
+      </p>
+      <p class="text-mute">No sign-up. No watermark. No daily limit. Open source.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#categories" class="inline-flex items-center rounded-xl bg-ink px-5 py-3 text-lg font-semibold text-paper hover:bg-kiwi-700">Browse all tools</a>
+        <button type="button" data-search-open class="inline-flex items-center gap-3 rounded-xl border border-line bg-panel px-5 py-3 text-lg font-semibold hover:border-kiwi-500 cursor-pointer">
+          Search tools <kbd class="rounded border border-line px-1.5 text-sm font-normal text-mute">⌘K</kbd>
+        </button>
+      </div>
+    </div>
+    <DropZone client:visible />
   </section>
-  <DropZone client:visible />
-  <section class="mt-12 grid gap-4">
-    <h2 class="text-2xl font-semibold">Categories</h2>
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {cats.map((c) => (
-        <li><a href={`/${c.id}/`} class="block rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 hover:border-kiwi-500">
-          <span class="text-2xl">{c.icon}</span>
-          <p class="font-semibold mt-2">{c.name} <span class="text-sm text-zinc-500">({c.count})</span></p>
-          <p class="text-sm text-zinc-500">{c.description}</p>
-        </a></li>
+
+  <section class="mt-14" aria-labelledby="popular">
+    <h2 id="popular" class="display text-4xl md:text-5xl">Most used</h2>
+    <ul class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 border-t border-line">
+      {popular.map((t) => (
+        <li class="border-b border-line">
+          <a href={`/tools/${t.slug}/`} class="group flex items-center gap-3 py-3">
+            <span class="grid place-items-center size-8 rounded-md shrink-0" style={`background:${TINTS[t.category].bg};color:${TINTS[t.category].fg}`} set:html={svg(t.category, 17)} />
+            <span class="font-semibold group-hover:underline underline-offset-4 decoration-kiwi-500 decoration-2">{t.title}</span>
+          </a>
+        </li>
       ))}
     </ul>
   </section>
-  <section class="mt-12 grid gap-4">
-    <h2 class="text-2xl font-semibold">Popular tools</h2>
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {popular.map((t) => <li><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
+
+  <section id="categories" class="mt-16 scroll-mt-20" aria-labelledby="cat-h">
+    <h2 id="cat-h" class="display text-4xl md:text-5xl">Every category</h2>
+    <ul class="mt-6 grid md:grid-cols-2 gap-x-10">
+      {cats.map((c) => (
+        <li class="border-t border-line py-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+          <span class="row-span-3 grid place-items-center size-12 rounded-xl" style={`background:${TINTS[c.id].bg};color:${TINTS[c.id].fg}`} set:html={svg(c.id, 24)} />
+          <a href={`/${c.id}/`} class="flex items-baseline gap-3 hover:underline underline-offset-4 decoration-kiwi-500 decoration-2">
+            <span class="text-2xl font-bold tracking-tight" style="font-stretch: 85%">{c.name}</span>
+            <span class="text-mute tabular-nums">{c.list.length} tools</span>
+          </a>
+          <p class="text-mute">{c.description}</p>
+          <p class="text-[15px] flex flex-wrap gap-x-4 gap-y-1">
+            {c.list.slice(0, 4).map((t) => <a href={`/tools/${t.slug}/`} class="underline decoration-line underline-offset-4 hover:decoration-kiwi-500">{t.title}</a>)}
+          </p>
+        </li>
+      ))}
     </ul>
+  </section>
+
+  <section class="mt-16 rounded-2xl bg-ink text-paper px-6 py-8 md:px-10 grid md:grid-cols-[1fr_auto] gap-6 items-center">
+    <div class="grid gap-2">
+      <h2 class="text-3xl font-extrabold tracking-tight" style="font-stretch: 85%">Free and open source, kept alive by sponsors.</h2>
+      <p class="opacity-75 max-w-2xl">Anyone can read the code and check that nothing is uploaded. Sponsors get a logo and link on the site.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="/about/#sponsor" class="rounded-xl bg-lime px-5 py-3 font-semibold text-ink hover:brightness-95">Become a sponsor</a>
+      <a href="https://github.com/techwithtk/kiwiface-tools" class="rounded-xl border border-paper/30 px-5 py-3 font-semibold hover:bg-paper/10">Read the code</a>
+    </div>
   </section>
 </Base>

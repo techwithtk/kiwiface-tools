@@ -16,8 +16,10 @@ export default function CommandPalette() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpen(true); }
       if (e.key === 'Escape') setOpen(false);
     };
+    const onOpen = () => setOpen(true);
     addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
+    addEventListener('kiwi:search', onOpen);
+    return () => { removeEventListener('keydown', onKey); removeEventListener('kiwi:search', onOpen); };
   }, []);
 
   useEffect(() => {
@@ -32,14 +34,16 @@ export default function CommandPalette() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}
-        class="rounded-lg border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">
-        Search tools <kbd class="ml-2 text-xs">⌘K</kbd>
+        class="w-full flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-[15px] text-mute hover:border-kiwi-500 cursor-pointer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <span class="flex-1 text-left">Search tools</span>
+        <kbd class="rounded border border-line bg-panel px-1.5 text-xs font-sans">⌘K</kbd>
       </button>
       {open && (
-        <div class="fixed inset-0 z-50 bg-black/40 flex items-start justify-center pt-24 px-4" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-label="Search tools" class="w-full max-w-xl rounded-xl bg-white dark:bg-zinc-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <input ref={inputRef} value={q} placeholder="Search tools…" aria-label="Search"
-              class="w-full rounded-t-xl bg-transparent px-4 py-3 outline-none border-b border-zinc-200 dark:border-zinc-800"
+        <div class="fixed inset-0 z-50 bg-ink/40 flex items-start justify-center pt-24 px-4" onClick={() => setOpen(false)}>
+          <div role="dialog" aria-label="Search tools" class="w-full max-w-xl rounded-xl border border-line bg-panel shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <input ref={inputRef} value={q} placeholder="Search 1,000+ tools" aria-label="Search"
+              class="w-full rounded-t-xl bg-transparent px-4 py-3.5 text-lg outline-none border-b border-line"
               onInput={(e) => setQ((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => {
                 if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, list.length - 1)); }
@@ -49,8 +53,8 @@ export default function CommandPalette() {
             <ul class="max-h-96 overflow-auto py-2">
               {list.length === 0 && <li class="px-4 py-2 text-sm text-zinc-500">No tools found</li>}
               {list.map((e, i) => (
-                <li key={e.slug}><a href={`/tools/${e.slug}/`} class={`block px-4 py-2 ${i === sel ? 'bg-kiwi-50 dark:bg-kiwi-900' : ''}`}>
-                  <span class="font-medium">{e.title}</span> <span class="text-sm text-zinc-500">{e.summary}</span>
+                <li key={e.slug}><a href={`/tools/${e.slug}/`} class={`block px-4 py-2 ${i === sel ? 'bg-lime/60' : ''}`}>
+                  <span class="font-medium">{e.title}</span> <span class="block text-sm text-mute truncate">{e.summary}</span>
                 </a></li>
               ))}
             </ul>
