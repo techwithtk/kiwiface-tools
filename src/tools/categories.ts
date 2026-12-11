@@ -10,5 +10,6 @@ export const CATEGORIES: Category[] = [
   { id: 'text', name: 'Text', description: 'Count, clean, sort, encode and style text.', icon: '✍️' },
   { id: 'color', name: 'Colors', description: 'Convert colour codes, check contrast and build palettes.', icon: '🎨' },
   { id: 'qr', name: 'QR & Barcodes', description: 'Create and read QR codes and barcodes.', icon: '🔳' },
+  { id: 'random', name: 'Random Generators', description: 'Random numbers, dice, coin flips, name pickers, teams and lottery numbers.', icon: '🎲' },
   { id: 'developer', name: 'Developer', description: 'Format, convert, encode and hash data.', icon: '🛠️' },
 ];

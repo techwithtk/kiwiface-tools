@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { EngineProps } from '../types';
 import { CopyButton, ErrorNote, input } from '../../components/ui';
-import { CALCS, Incomplete, type Out, type Values } from './calcs';
+import { Incomplete, type Out, type Values } from './calcs';
+import { ALL_CALCS as CALCS } from './all';
 
 const today = () => {
   const d = new Date();
@@ -32,7 +33,7 @@ export default function CalcTool({ params }: EngineProps) {
               <span class="flex items-center gap-1.5">
                 {f.type === 'date' || f.type === 'time'
                   ? <input class={input} type={f.type} value={v[f.key]} onInput={set(f.key)} />
-                  : <input class={`${input} w-36`} type="text" inputMode="decimal" value={v[f.key]} onInput={set(f.key)} />}
+                  : <input class={`${input} ${f.type === 'text' ? 'w-44' : 'w-36'}`} type="text" inputMode={f.type === 'text' ? 'text' : 'decimal'} value={v[f.key]} onInput={set(f.key)} />}
                 {f.suffix && <span class="text-zinc-500">{f.suffix}</span>}
               </span>
             )}

@@ -1,3 +1,4 @@
+import { moreCalcTools } from './more';
 import type { ToolDef } from '../types';
 
 type Def = Omit<ToolDef, 'category' | 'engine' | 'params'> & { calc: string };
@@ -467,4 +468,5 @@ Shifts that cross midnight work automatically. If the end time is earlier than t
       { q: 'Does it work for night shifts?', a: 'Yes. An end time earlier than the start time is treated as the next day.' },
     ],
   }),
+  ...moreCalcTools,
 ];

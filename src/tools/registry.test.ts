@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { tools } from './index';
 import { ops } from '../engines/text-transform/ops';
 import { isIndexable } from './validate';
-import { CALCS } from '../engines/calc/calcs';
+import { ALL_CALCS as CALCS } from '../engines/calc/all';
 import { quantity, unitOf } from '../engines/unit/units';
 
 describe('registry', () => {
-  it('has at least 50 developer tools', () => {
-    expect(tools.filter((t) => t.category === 'developer').length).toBeGreaterThanOrEqual(85);
+  it('has at least 125 developer tools', () => {
+    expect(tools.filter((t) => t.category === 'developer').length).toBeGreaterThanOrEqual(125);
   });
   it('has at least 40 image tools', () => {
     expect(tools.filter((t) => t.category === 'image').length).toBeGreaterThanOrEqual(40);
@@ -20,13 +20,14 @@ describe('registry', () => {
     for (const t of tools.filter((t) => t.engine === 'pdf')) expect(known, t.slug).toContain(t.params.op);
   });
   it('has at least 150 converters and 30 calculators', () => {
-    expect(tools.filter((t) => t.category === 'converter').length).toBeGreaterThanOrEqual(150);
-    expect(tools.filter((t) => t.category === 'calculator').length).toBeGreaterThanOrEqual(30);
+    expect(tools.filter((t) => t.category === 'converter').length).toBeGreaterThanOrEqual(400);
+    expect(tools.filter((t) => t.category === 'calculator').length).toBeGreaterThanOrEqual(95);
   });
   it('has at least 50 text tools and 150 colour tools', () => {
     expect(tools.filter((t) => t.category === 'text').length).toBeGreaterThanOrEqual(50);
     expect(tools.filter((t) => t.category === 'color').length).toBeGreaterThanOrEqual(150);
     expect(tools.filter((t) => t.category === 'qr').length).toBeGreaterThanOrEqual(35);
+    expect(tools.filter((t) => t.category === 'random').length).toBeGreaterThanOrEqual(15);
   });
   it('every calculator and converter points to real data', () => {
     for (const t of tools.filter((t) => t.engine === 'calc')) expect(CALCS[String(t.params.calc)], t.slug).toBeDefined();

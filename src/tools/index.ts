@@ -6,11 +6,12 @@ import { calcTools } from './calc';
 import { textTools } from './text';
 import { colorTools } from './color';
 import { qrTools } from './qr';
+import { randomTools } from './random';
 import { validateRegistry } from './validate';
 import type { CategoryId, ToolDef } from './types';
 import type { SearchEntry } from '../lib/search';
 
-export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...developerTools];
+export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...randomTools, ...developerTools];
 validateRegistry(tools);
 
 const bySlug = new Map(tools.map((t) => [t.slug, t]));

@@ -4,7 +4,8 @@ import { caseOps } from './case';
 import { miscOps } from './misc';
 import { textOps } from './text';
 import { codeOps } from './code';
+import { devtoolOps } from './devtools';
 import type { TextOp } from './types';
 
 export type { TextOp };
-export const ops: Record<string, TextOp> = { ...dataOps, ...encodeOps, ...caseOps, ...miscOps, ...textOps, ...codeOps };
+export const ops: Record<string, TextOp> = { ...dataOps, ...encodeOps, ...caseOps, ...miscOps, ...textOps, ...codeOps, ...devtoolOps };

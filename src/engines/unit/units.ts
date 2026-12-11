@@ -42,6 +42,11 @@ export const QUANTITIES: Quantity[] = [
       u('yd', 'yards', 'yard', 'yards', 'yd', 0.9144, 'A yard is 3 feet, exactly 0.9144 meters, used for fabric, American football fields and golf distances.'),
       u('mi', 'miles', 'mile', 'miles', 'mi', 1609.344, 'A mile is 5,280 feet, exactly 1,609.344 meters, and is the road distance unit in the US and UK.'),
       u('nmi', 'nautical-miles', 'nautical mile', 'nautical miles', 'nmi', 1852, 'A nautical mile is exactly 1,852 meters, about one minute of latitude, and is used at sea and in aviation.'),
+      u('dm', 'decimeters', 'decimeter', 'decimeters', 'dm', 0.1, 'A decimeter is one tenth of a meter, 10 centimeters, used in schools and some European technical drawings.'),
+      u('hand', 'hands', 'hand', 'hands', 'hh', 0.1016, 'A hand is exactly 4 inches and is still used to measure the height of horses at the shoulder.'),
+      u('furlong', 'furlongs', 'furlong', 'furlongs', 'fur', 201.168, 'A furlong is 220 yards, one eighth of a mile, used for horse racing distances.'),
+      u('au', 'astronomical-units', 'astronomical unit', 'astronomical units', 'au', 149597870700, 'An astronomical unit is the average Earth to Sun distance, exactly 149,597,870,700 meters.'),
+      u('ly', 'light-years', 'light-year', 'light-years', 'ly', 9460730472580800, 'A light-year is the distance light travels in a Julian year, about 9.46 trillion kilometers, used for distances to stars.'),
     ],
   },
   {
@@ -56,6 +61,10 @@ export const QUANTITIES: Quantity[] = [
       u('lb', 'lbs', 'pound', 'pounds', 'lb', 0.45359237, 'A pound is exactly 0.45359237 kilograms and is the everyday weight unit in the United States.'),
       u('st', 'stone', 'stone', 'stone', 'st', 6.35029318, 'A stone is 14 pounds, about 6.35 kilograms, still used in the UK and Ireland for body weight.'),
       u('ust', 'us-tons', 'US ton', 'US tons', 'ton', 907.18474, 'A US short ton is 2,000 pounds, about 907 kilograms, used for trucks and freight in the United States.'),
+      u('ug', 'micrograms', 'microgram', 'micrograms', 'µg', 1e-9, 'A microgram is one millionth of a gram, used for vitamins, medicine doses and trace elements.'),
+      u('ct', 'carats', 'carat', 'carats', 'ct', 0.0002, 'A metric carat is exactly 200 milligrams, used to weigh diamonds and gemstones.'),
+      u('gr', 'grains', 'grain', 'grains', 'gr', 0.00006479891, 'A grain is exactly 64.79891 milligrams, used for bullets, arrows and some medicines.'),
+      u('ozt', 'troy-ounces', 'troy ounce', 'troy ounces', 'oz t', 0.0311034768, 'A troy ounce is about 31.1 grams, about 10 percent heavier than an ordinary ounce. Gold, silver and platinum prices are quoted per troy ounce.'),
     ],
   },
   {
@@ -83,6 +92,14 @@ export const QUANTITIES: Quantity[] = [
       u('qt', 'quarts', 'US quart', 'US quarts', 'qt', 0.946352946, 'A US quart is two pints, or a quarter of a gallon, about 0.946 liters.'),
       u('gal', 'gallons', 'US gallon', 'US gallons', 'gal', 3.785411784, 'A US gallon is exactly 3.785411784 liters, used for fuel and milk in the United States.'),
       u('impgal', 'uk-gallons', 'UK gallon', 'UK gallons', 'imp gal', 4.54609, 'An imperial (UK) gallon is exactly 4.54609 liters, about 20 percent larger than a US gallon.'),
+      u('cl', 'cl', 'centiliter', 'centiliters', 'cL', 0.01, 'A centiliter is 10 milliliters, common on wine bottles (75 cl) and cocktail recipes in Europe.'),
+      u('dl', 'dl', 'deciliter', 'deciliters', 'dL', 0.1, 'A deciliter is 100 milliliters, used in Scandinavian and Central European recipes and blood tests.'),
+      u('cc', 'cc', 'cubic centimeter', 'cubic centimeters', 'cm³', 0.001, 'A cubic centimeter (cc) is exactly one milliliter, the unit for engine displacement and syringe doses.'),
+      u('in3', 'cubic-inches', 'cubic inch', 'cubic inches', 'in³', 0.016387064, 'A cubic inch is about 16.39 milliliters, used for US engine sizes and small containers.'),
+      u('ft3', 'cubic-feet', 'cubic foot', 'cubic feet', 'ft³', 28.316846592, 'A cubic foot is about 28.3 liters, used for fridges, freezers, gas and storage space in the US.'),
+      u('ukfloz', 'uk-fl-oz', 'UK fluid ounce', 'UK fluid ounces', 'UK fl oz', 0.0284130625, 'A UK fluid ounce is about 28.41 milliliters, slightly smaller than a US fluid ounce.'),
+      u('ukpt', 'uk-pints', 'UK pint', 'UK pints', 'UK pt', 0.56826125, 'A UK pint is 20 UK fluid ounces, about 568 milliliters, the size of a pint of beer or milk in Britain.'),
+      u('bbl', 'barrels', 'oil barrel', 'oil barrels', 'bbl', 158.987294928, 'An oil barrel is 42 US gallons, about 159 liters, the unit for crude oil prices and production.'),
     ],
   },
   {
@@ -98,6 +115,7 @@ export const QUANTITIES: Quantity[] = [
       u('acre', 'acres', 'acre', 'acres', 'ac', 4046.8564224, 'An acre is 43,560 square feet, about 4,047 square meters, the traditional land unit in the US and UK.'),
       u('km2', 'square-km', 'square kilometer', 'square kilometers', 'km²', 1e6, 'A square kilometer is one million square meters, used for cities, lakes and countries.'),
       u('mi2', 'square-miles', 'square mile', 'square miles', 'mi²', 2589988.110336, 'A square mile is 640 acres, about 2.59 square kilometers.'),
+      u('mm2', 'square-mm', 'square millimeter', 'square millimeters', 'mm²', 1e-6, 'A square millimeter is used for wire cross-sections, sensor sizes and small components.'),
     ],
   },
   {
@@ -123,6 +141,10 @@ export const QUANTITIES: Quantity[] = [
       u('wk', 'weeks', 'week', 'weeks', 'wk', 604800, 'A week is 7 days, the cycle used for work schedules, pregnancy and project planning.'),
       u('mo', 'months', 'month', 'months', 'mo', 2629746, 'An average month is 30.436875 days, one twelfth of a Gregorian year. Real months have 28 to 31 days.'),
       u('yr', 'years', 'year', 'years', 'yr', 31556952, 'An average Gregorian year is 365.2425 days, which accounts for leap years.'),
+      u('us', 'microseconds', 'microsecond', 'microseconds', 'µs', 1e-6, 'A microsecond is one millionth of a second, used for electronics, CPU timings and camera flashes.'),
+      u('ns', 'nanoseconds', 'nanosecond', 'nanoseconds', 'ns', 1e-9, 'A nanosecond is one billionth of a second. Light travels about 30 cm in one nanosecond.'),
+      u('dec', 'decades', 'decade', 'decades', 'dec', 315569520, 'A decade is 10 years.'),
+      u('cen', 'centuries', 'century', 'centuries', 'c.', 3155695200, 'A century is 100 years.'),
     ],
   },
   {
@@ -166,6 +188,9 @@ export const QUANTITIES: Quantity[] = [
       u('atm', 'atm', 'standard atmosphere', 'standard atmospheres', 'atm', 101325, 'A standard atmosphere is exactly 101,325 pascals, the average air pressure at sea level.'),
       u('mmhg', 'mmhg', 'millimeter of mercury', 'millimeters of mercury', 'mmHg', 133.322387415, 'Millimeters of mercury (mmHg) are used for blood pressure and vacuum measurements.'),
       u('inhg', 'inhg', 'inch of mercury', 'inches of mercury', 'inHg', 3386.389, 'Inches of mercury (inHg) are used for barometric pressure in US weather reports and aviation.'),
+      u('hpa', 'hpa', 'hectopascal', 'hectopascals', 'hPa', 100, 'A hectopascal is 100 pascals, the unit on weather maps. Sea-level pressure is about 1013 hPa.'),
+      u('mbar', 'millibars', 'millibar', 'millibars', 'mbar', 100, 'A millibar is one thousandth of a bar and exactly equal to a hectopascal, used in older weather reports.'),
+      u('torr', 'torr', 'torr', 'torr', 'Torr', 101325 / 760, 'A torr is 1/760 of a standard atmosphere, almost the same as 1 mmHg, used for vacuum systems.'),
     ],
   },
   {
@@ -179,6 +204,10 @@ export const QUANTITIES: Quantity[] = [
       u('wh', 'wh', 'watt-hour', 'watt-hours', 'Wh', 3600, 'A watt-hour is the energy of one watt for one hour, used for batteries and power banks.'),
       u('kwh', 'kwh', 'kilowatt-hour', 'kilowatt-hours', 'kWh', 3.6e6, 'A kilowatt-hour is 3.6 million joules, the unit on electricity bills and EV battery specs.'),
       u('btu', 'btu', 'British thermal unit', 'British thermal units', 'BTU', 1055.05585262, 'A British thermal unit is about 1,055 joules, used for heating, air conditioning and natural gas in the US.'),
+      u('mj', 'megajoules', 'megajoule', 'megajoules', 'MJ', 1e6, 'A megajoule is one million joules, used for fuel energy content and gas bills in some countries.'),
+      u('ftlb', 'foot-pounds', 'foot-pound', 'foot-pounds', 'ft·lbf', 1.3558179483314004, 'A foot-pound is the energy of one pound-force over one foot, used for bullet and impact energy.'),
+      u('therm', 'therms', 'therm', 'therms', 'thm', 105505585.262, 'A therm is 100,000 BTU, about 29.3 kWh, the unit on US and UK natural gas bills.'),
+      u('ev', 'electronvolts', 'electronvolt', 'electronvolts', 'eV', 1.602176634e-19, 'An electronvolt is the energy an electron gains across one volt, used in particle and atomic physics.'),
     ],
   },
   {
@@ -190,6 +219,8 @@ export const QUANTITIES: Quantity[] = [
       u('hp', 'hp', 'horsepower', 'horsepower', 'hp', 745.69987158227022, 'Mechanical horsepower is about 745.7 watts and is the usual engine rating in the US and UK.'),
       u('ps', 'metric-hp', 'metric horsepower', 'metric horsepower', 'PS', 735.49875, 'Metric horsepower (PS or CV) is about 735.5 watts, slightly less than mechanical horsepower, used by European carmakers.'),
       u('btuh', 'btu-per-hour', 'BTU per hour', 'BTU per hour', 'BTU/h', 0.29307107, 'BTU per hour rates the capacity of air conditioners and furnaces. 12,000 BTU/h is one "ton" of cooling.'),
+      u('mw', 'megawatts', 'megawatt', 'megawatts', 'MW', 1e6, 'A megawatt is one million watts, used for power stations, wind turbines and data centres.'),
+      u('tr', 'refrigeration-tons', 'ton of refrigeration', 'tons of refrigeration', 'TR', 3516.8528420667, 'A ton of refrigeration is 12,000 BTU per hour, about 3.517 kW, the capacity unit for air conditioners.'),
     ],
   },
   {
@@ -214,6 +245,61 @@ export const QUANTITIES: Quantity[] = [
       u('l100', 'l-per-100km', 'liter per 100 km', 'liters per 100 km', 'L/100 km', 100, 'Liters per 100 kilometers is the official figure in Europe, Canada and Australia. Lower is better.', { inverse: true }),
     ],
   },
+  {
+    id: 'force', name: 'Force', slug: 'force-converter',
+    intro: 'Force is what changes an object\'s motion. The SI unit is the newton. Engineering in the US uses pound-force, and kilogram-force is the weight of one kilogram under standard gravity.',
+    units: [
+      u('n', 'newtons', 'newton', 'newtons', 'N', 1, 'A newton is the force that accelerates one kilogram by one meter per second squared, roughly the weight of a small apple.'),
+      u('kn', 'kilonewtons', 'kilonewton', 'kilonewtons', 'kN', 1000, 'A kilonewton is 1,000 newtons, used for climbing gear ratings, anchors and structural loads.'),
+      u('lbf', 'pound-force', 'pound-force', 'pounds-force', 'lbf', 4.4482216152605, 'A pound-force is the weight of one pound under standard gravity, about 4.448 newtons.'),
+      u('kgf', 'kilogram-force', 'kilogram-force', 'kilograms-force', 'kgf', 9.80665, 'A kilogram-force is the weight of one kilogram under standard gravity, exactly 9.80665 newtons.'),
+      u('dyn', 'dynes', 'dyne', 'dynes', 'dyn', 1e-5, 'A dyne is the CGS unit of force, 0.00001 newtons, used in older physics texts and for surface tension.'),
+    ],
+  },
+  {
+    id: 'torque', name: 'Torque', slug: 'torque-converter',
+    intro: 'Torque is turning force: force multiplied by the distance from the pivot. Wrench settings and engine specs use newton-meters in metric countries and pound-feet in the US.',
+    units: [
+      u('nm', 'newton-meters', 'newton-meter', 'newton-meters', 'N·m', 1, 'A newton-meter is the SI unit of torque, used for engine output, bolt tightening and e-bike motors.'),
+      u('lbft', 'pound-feet', 'pound-foot', 'pound-feet', 'lb·ft', 1.3558179483314004, 'A pound-foot is about 1.356 newton-meters, the torque unit for US engines and wheel nuts.'),
+      u('lbin', 'pound-inches', 'pound-inch', 'pound-inches', 'lb·in', 0.1129848290276167, 'A pound-inch is one twelfth of a pound-foot, used for small fasteners and bicycle parts.'),
+      u('kgfm', 'kilogram-force-meters', 'kilogram-force meter', 'kilogram-force meters', 'kgf·m', 9.80665, 'A kilogram-force meter is about 9.81 newton-meters, still seen in older Japanese and Asian car specs.'),
+      u('ozin', 'ounce-inches', 'ounce-inch', 'ounce-inches', 'oz·in', 0.00706155181422604, 'An ounce-inch is used for small motors, servos and stepper motors.'),
+    ],
+  },
+  {
+    id: 'frequency', name: 'Frequency', slug: 'frequency-converter',
+    intro: 'Frequency counts how often something repeats each second. Radio, audio and processors use hertz with metric prefixes, while engines and motors use revolutions per minute.',
+    units: [
+      u('hz', 'hertz', 'hertz', 'hertz', 'Hz', 1, 'One hertz is one cycle per second. Mains electricity runs at 50 or 60 Hz.'),
+      u('khz', 'khz', 'kilohertz', 'kilohertz', 'kHz', 1e3, 'A kilohertz is 1,000 hertz, used for audio sample rates and AM radio.'),
+      u('mhz', 'mhz', 'megahertz', 'megahertz', 'MHz', 1e6, 'A megahertz is one million hertz, used for FM radio and older processor speeds.'),
+      u('ghz', 'ghz', 'gigahertz', 'gigahertz', 'GHz', 1e9, 'A gigahertz is one billion hertz, the unit for processor clock speeds and Wi-Fi bands.'),
+      u('rpm', 'rpm', 'revolution per minute', 'revolutions per minute', 'rpm', 1 / 60, 'Revolutions per minute measure engine, fan, drill and hard drive speed. 60 rpm is 1 Hz.'),
+    ],
+  },
+  {
+    id: 'density', name: 'Density', slug: 'density-converter',
+    intro: 'Density is mass per unit volume. Water has a density of about 1 g/cm³, which is 1,000 kg/m³ or about 62.4 lb/ft³.',
+    units: [
+      u('kgm3', 'kg-per-m3', 'kilogram per cubic meter', 'kilograms per cubic meter', 'kg/m³', 1, 'Kilograms per cubic meter is the SI unit of density. Air is about 1.2 kg/m³ and water about 1,000 kg/m³.'),
+      u('gcm3', 'g-per-cm3', 'gram per cubic centimeter', 'grams per cubic centimeter', 'g/cm³', 1000, 'Grams per cubic centimeter, the same as grams per milliliter, are used in chemistry and materials science.'),
+      u('lbft3', 'lb-per-ft3', 'pound per cubic foot', 'pounds per cubic foot', 'lb/ft³', 16.018463373960138, 'Pounds per cubic foot are used for concrete, soil, timber and insulation in the US.'),
+      u('lbgal', 'lb-per-gallon', 'pound per US gallon', 'pounds per US gallon', 'lb/gal', 119.82642731689663, 'Pounds per gallon are used for fuels, paints and drilling mud. Water is about 8.34 lb/gal.'),
+    ],
+  },
+  {
+    id: 'flow', name: 'Flow Rate', slug: 'flow-rate-converter',
+    intro: 'Volumetric flow rate is how much fluid passes per unit of time. Pumps and taps use liters per minute or gallons per minute, and fans and ventilation use cubic feet per minute or cubic meters per hour.',
+    units: [
+      u('ls', 'l-per-second', 'liter per second', 'liters per second', 'L/s', 60, 'Liters per second are used for rivers, fire hydrants and large pumps.'),
+      u('lmin', 'l-per-minute', 'liter per minute', 'liters per minute', 'L/min', 1, 'Liters per minute rate showers, taps, garden hoses and oxygen concentrators.'),
+      u('lh', 'l-per-hour', 'liter per hour', 'liters per hour', 'L/h', 1 / 60, 'Liters per hour are used for drip irrigation, aquarium pumps and fuel injectors.'),
+      u('m3h', 'm3-per-hour', 'cubic meter per hour', 'cubic meters per hour', 'm³/h', 1000 / 60, 'Cubic meters per hour rate ventilation, extractor fans, pool pumps and water meters.'),
+      u('gpm', 'gpm', 'US gallon per minute', 'US gallons per minute', 'gpm', 3.785411784, 'US gallons per minute rate pumps, well yields and plumbing fixtures in the US.'),
+      u('cfm', 'cfm', 'cubic foot per minute', 'cubic feet per minute', 'CFM', 28.316846592, 'Cubic feet per minute (CFM) rate fans, range hoods, air compressors and HVAC systems.'),
+    ],
+  }
 ];
 
 export const quantity = (id: string) => QUANTITIES.find((q) => q.id === id);

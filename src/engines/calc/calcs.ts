@@ -3,7 +3,7 @@
 export interface Field {
   key: string;
   label: string;
-  type?: 'number' | 'date' | 'time' | 'select' | 'list';
+  type?: 'number' | 'date' | 'time' | 'select' | 'list' | 'text';
   def: string; // 'today' is replaced with today's date by the UI
   options?: [string, string][];
   suffix?: string;
@@ -24,15 +24,21 @@ export function num(v: Values, k: string): number {
   if (!Number.isFinite(n)) throw new Error('Enter numbers only, for example 12.5');
   return n;
 }
-const opt = (v: Values, k: string): number | null => (blank(v[k]) ? null : num(v, k));
-const pos = (n: number, what: string) => { if (n <= 0) throw new Error(`${what} must be greater than zero.`); return n; };
+export const opt = (v: Values, k: string): number | null => (blank(v[k]) ? null : num(v, k));
+export const pos = (n: number, what: string) => { if (n <= 0) throw new Error(`${what} must be greater than zero.`); return n; };
 
+/** Round half away from zero in decimal, so 3.525 -> 3.53 despite binary float error; never returns -0. */
+export function roundTo(n: number, dp: number): number {
+  const s = String(Math.abs(n));
+  const r = s.includes('e') ? Number(Math.abs(n).toFixed(dp)) : Number(`${Math.round(Number(`${s}e${dp}`))}e-${dp}`);
+  return (Math.sign(n) * r) || 0;
+}
 export function round(n: number, dp = 2): string {
   if (!Number.isFinite(n)) return '—';
-  return Number(n.toFixed(dp)).toLocaleString('en-US', { maximumFractionDigits: dp });
+  return roundTo(n, dp).toLocaleString('en-US', { maximumFractionDigits: dp });
 }
-export const money = (n: number) => (Number.isFinite(n) ? n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—');
-const pct = (n: number, dp = 2) => `${round(n, dp)}%`;
+export const money = (n: number) => (Number.isFinite(n) ? roundTo(n, 2).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—');
+export const pct = (n: number, dp = 2) => `${round(n, dp)}%`;
 
 export function list(s: string | undefined): number[] {
   if (blank(s)) throw new Incomplete('list');
@@ -44,7 +50,7 @@ export function list(s: string | undefined): number[] {
 }
 
 // ---------- dates (UTC, so daylight saving never shifts a day) ----------
-const DAY = 86400000;
+export const DAY = 86400000;
 export function parseDate(s: string | undefined): Date {
   if (blank(s)) throw new Incomplete('date');
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s!.trim());
@@ -53,10 +59,10 @@ export function parseDate(s: string | undefined): Date {
   if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) throw new Error(`${s!.trim()} is not a real date.`);
   return d;
 }
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+export const iso = (d: Date) => d.toISOString().slice(0, 10);
 const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const longDate = (d: Date) => `${WEEKDAY[d.getUTCDay()]}, ${d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}`;
-const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+export const longDate = (d: Date) => `${WEEKDAY[d.getUTCDay()]}, ${d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}`;
+export const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 
 export function addMonths(d: Date, n: number): Date {
   const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
@@ -71,7 +77,7 @@ export function ymd(a: Date, b: Date): { y: number; m: number; d: number } {
   const anchor = addMonths(a, months);
   return { y: Math.floor(months / 12), m: months % 12, d: Math.round((b.getTime() - anchor.getTime()) / DAY) };
 }
-const ymdText = (x: { y: number; m: number; d: number }) => [plural(x.y, 'year'), plural(x.m, 'month'), plural(x.d, 'day')].join(', ');
+export const ymdText = (x: { y: number; m: number; d: number }) => [plural(x.y, 'year'), plural(x.m, 'month'), plural(x.d, 'day')].join(', ');
 
 export function weekdaysBetween(a: Date, b: Date): number {
   const days = Math.round((b.getTime() - a.getTime()) / DAY);
@@ -121,7 +127,7 @@ function amortize(principal: number, annualRate: number, months: number): number
   return r === 0 ? principal / months : (principal * r) / (1 - (1 + r) ** -months);
 }
 
-const hhmm = (s: string | undefined): number => {
+export const hhmm = (s: string | undefined): number => {
   if (blank(s)) throw new Incomplete('time');
   const m = /^(\d{1,2}):(\d{2})/.exec(s!);
   if (!m || +m[1] > 23 || +m[2] > 59) throw new Error('Enter a time as HH:MM.');
@@ -129,7 +135,7 @@ const hhmm = (s: string | undefined): number => {
 };
 
 // ---------- the calculators ----------
-const N = (key: string, label: string, def = '', extra: Partial<Field> = {}): Field => ({ key, label, def, type: 'number', ...extra });
+export const N = (key: string, label: string, def = '', extra: Partial<Field> = {}): Field => ({ key, label, def, type: 'number', ...extra });
 
 export const CALCS: Record<string, Calc> = {
   'percent-of': {

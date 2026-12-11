@@ -22,6 +22,7 @@ const loaders: Record<EngineId, Loader> = {
   calc: () => import('../engines/calc/Ui'),
   color: () => import('../engines/color/Ui'),
   qr: () => import('../engines/qr/Ui'),
+  random: () => import('../engines/random/Ui'),
 };
 
 interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; accepts?: string[] }
