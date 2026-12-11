@@ -6,8 +6,9 @@ import { toolsIn } from '../tools';
 import { svg, TINTS } from '../components/icons';
 
 interface Crumb { label: string; href?: string }
-interface Props { title: string; description: string; noindex?: boolean; jsonLd?: object; active?: string; crumbs?: Crumb[] }
-const { title, description, noindex = false, jsonLd, active = '', crumbs = [] } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; jsonLd?: object; active?: string; crumbs?: Crumb[]; ogImage?: string }
+const { title, description, noindex = false, jsonLd, active = '', crumbs = [], ogImage = '/og/default.jpg' } = Astro.props;
+const ogUrl = new URL(ogImage, Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const cats = CATEGORIES.map((c) => ({ ...c, count: toolsIn(c.id).length })).filter((c) => c.count > 0);
 const pages = [
@@ -30,8 +31,18 @@ const item = (on: boolean) =>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KiwiFace" />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#22c55e" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
@@ -79,6 +90,7 @@ const item = (on: boolean) =>
           {crumbs.map((c) => <><span class="mx-2 text-line">/</span>{c.href ? <a href={c.href} class="hover:text-ink">{c.label}</a> : <span class="text-ink">{c.label}</span>}</>)}
         </nav>
         <div class="ml-auto flex items-center gap-2">
+          <button type="button" data-install hidden class="inline-flex items-center gap-1.5 rounded-full bg-kiwi-600 text-white px-3 py-1 text-sm font-semibold hover:bg-kiwi-700 cursor-pointer">Install app</button>
           <button type="button" data-search-open class="lg:hidden p-1.5 rounded-lg hover:bg-kiwi-50 cursor-pointer" aria-label="Search tools" set:html={svg('search', 20)} />
           <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-kiwi-500/40 bg-kiwi-50 dark:bg-kiwi-900 px-3 py-1 text-sm text-kiwi-700 dark:text-kiwi-100">
             <span set:html={svg('shield', 15)} />Runs on your device
@@ -97,6 +109,14 @@ const item = (on: boolean) =>
         document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', () => dispatchEvent(new Event('kiwi:search'))));
       })();
       if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+      // "Install app" appears only when the browser offers installation.
+      (() => {
+        let ask = null;
+        const btns = document.querySelectorAll('[data-install]');
+        addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; btns.forEach((b) => (b.hidden = false)); });
+        addEventListener('appinstalled', () => btns.forEach((b) => (b.hidden = true)));
+        btns.forEach((b) => b.addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; btns.forEach((x) => (x.hidden = true)); }));
+      })();
     </script>
   </body>
 </html>

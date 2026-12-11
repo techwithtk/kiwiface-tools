@@ -4,6 +4,8 @@ import type { EngineId } from '../engines/ids';
 import type { EngineProps } from '../engines/types';
 import { addRecent } from '../lib/storage';
 import { ErrorNote } from './ui';
+import { watchDownloads } from '../lib/handoff';
+import DoneToast from './DoneToast';
 
 type Loader = () => Promise<{ default: ComponentType<EngineProps> }>;
 
@@ -30,14 +32,15 @@ const loaders: Record<EngineId, Loader> = {
   'ai-image': () => import('../engines/ai/Ui'),
 };
 
-interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; accepts?: string[] }
+interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; title?: string; accepts?: string[] }
 
-export default function ToolRunner({ engine, params, slug, accepts }: Props) {
+export default function ToolRunner({ engine, params, slug, title = 'KiwiFace', accepts }: Props) {
   const [Comp, setComp] = useState<ComponentType<EngineProps> | null>(null);
   const [err, setErr] = useState('');
 
   useEffect(() => {
     addRecent(slug);
+    watchDownloads(slug);
     loaders[engine]()
       .then((m) => setComp(() => m.default))
       .catch(() => setErr('This tool failed to load. Check your connection and reload the page.'));
@@ -46,6 +49,7 @@ export default function ToolRunner({ engine, params, slug, accepts }: Props) {
   return (
     <div data-tool-root={slug}>
       {err ? <ErrorNote>{err}</ErrorNote> : Comp ? <Comp params={params} accepts={accepts} /> : <p class="text-sm text-zinc-500">Loading tool…</p>}
+      <DoneToast slug={slug} title={title} />
     </div>
   );
 }

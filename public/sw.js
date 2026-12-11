@@ -1,4 +1,4 @@
-const CACHE = 'kf-v1';
+const CACHE = 'kf-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {

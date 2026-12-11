@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { toolsForFile } from '../lib/detect';
 import type { SearchEntry } from '../lib/search';
 import { loadIndex } from './CommandPalette';
+import { saveHandoff } from '../lib/handoff';
 
 // Seeds sit on two rings around the core, each pointing outward like a real slice.
 const SEEDS = Array.from({ length: 34 }, (_, i) => {
@@ -47,6 +48,7 @@ export default function DropZone() {
   async function take(f?: File | null) {
     if (!f) return;
     setFile(f);
+    saveHandoff({ name: f.name, type: f.type, blob: f, from: 'home', at: Date.now() });
     setMatches(toolsForFile(await loadIndex(), f).slice(0, 10));
   }
 
@@ -64,7 +66,7 @@ export default function DropZone() {
       </label>
       <div class="text-center">
         <p class="text-2xl font-bold tracking-tight" style="font-stretch: 85%">{over ? 'Let go to drop it' : 'Drop any file on the kiwi'}</p>
-        <p class="text-mute">We'll show the tools that open it. It stays on your device.</p>
+        <p class="text-mute">Pick a tool and your file opens in it. It never leaves your device.</p>
       </div>
       {file && (
         <div class="w-full max-w-md text-center text-sm" aria-live="polite">
@@ -72,7 +74,7 @@ export default function DropZone() {
             <>
               <p class="mb-2 text-mute">Tools for <strong class="text-ink">{file.name}</strong></p>
               <ul class="flex flex-wrap justify-center gap-2">
-                {matches.map((m) => <li key={m.slug}><a class="inline-block rounded-full border border-line bg-panel px-3 py-1 hover:border-kiwi-500 hover:bg-kiwi-50" href={`/tools/${m.slug}/`}>{m.title}</a></li>)}
+                {matches.map((m) => <li key={m.slug}><a class="inline-block rounded-full border border-line bg-panel px-3 py-1 hover:border-kiwi-500 hover:bg-kiwi-50" href={`/tools/${m.slug}/?file=last`}>{m.title}</a></li>)}
               </ul>
             </>
           ) : <p class="text-mute">No tools open <strong class="text-ink">{file.name}</strong> yet.</p>}

@@ -17,7 +17,7 @@ const groups = cat.id === 'converter'
   : [{ name: '', items: list }];
 const tint = TINTS[cat.id];
 ---
-<Base active={cat.id} crumbs={[{ label: cat.name }]} title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`}>
+<Base active={cat.id} crumbs={[{ label: cat.name }]} title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`} ogImage={`/og/c/${cat.id}.jpg`}>
   <header class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 items-center">
     <span class="grid place-items-center size-16 md:size-20 rounded-2xl" style={`background:${tint.bg};color:${tint.fg}`} set:html={svg(cat.id, 36)} />
     <h1 class="display text-[clamp(2.8rem,6vw,5rem)]">{cat.name} tools</h1>

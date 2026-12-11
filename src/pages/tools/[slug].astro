@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ToolRunner from '../../components/ToolRunner';
 import FavoriteButton from '../../components/FavoriteButton';
 import ToolCard from '../../components/ToolCard.astro';
+import ShareBar from '../../components/ShareBar.astro';
 import { tools, toolsIn } from '../../tools';
 import { CATEGORIES } from '../../tools/categories';
 import { isIndexable } from '../../tools/validate';
@@ -24,7 +25,7 @@ const jsonLd = {
   ],
 };
 ---
-<Base active={tool.category} crumbs={[{ label: cat.name, href: `/${cat.id}/` }, { label: tool.title }]} title={`${tool.title}: free, private, in your browser | KiwiFace`} description={tool.summary} noindex={!isIndexable(tool)} jsonLd={jsonLd}>
+<Base active={tool.category} crumbs={[{ label: cat.name, href: `/${cat.id}/` }, { label: tool.title }]} title={`${tool.title}: free, private, in your browser | KiwiFace`} description={tool.summary} noindex={!isIndexable(tool)} jsonLd={jsonLd} ogImage={`/og/${tool.slug}.jpg`}>
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 items-center max-w-3xl">
       <span class="grid place-items-center size-12 md:size-14 rounded-xl" style={`background:${tint.bg};color:${tint.fg}`} set:html={svg(tool.category, 26)} />
@@ -34,9 +35,10 @@ const jsonLd = {
     <FavoriteButton client:idle slug={tool.slug} />
   </div>
   <section class="mt-7 rounded-2xl border border-line bg-panel p-4 md:p-6 shadow-[0_1px_0_var(--color-line),0_12px_32px_-18px_rgba(40,60,10,0.25)]">
-    <ToolRunner client:load engine={tool.engine} params={tool.params} slug={tool.slug} accepts={tool.accepts} />
+    <ToolRunner client:load engine={tool.engine} params={tool.params} slug={tool.slug} title={tool.title} accepts={tool.accepts} />
   </section>
   <p class="mt-3 flex items-center gap-1.5 text-sm text-kiwi-700 dark:text-kiwi-100"><span set:html={svg('shield', 15)} />Runs on your device. Nothing you enter is uploaded.</p>
+  <ShareBar title={tool.title} />
   <div class="mt-12 grid lg:grid-cols-[minmax(0,1fr)_300px] gap-12">
     <div class="grid gap-10 content-start">
       <article class="max-w-[68ch] grid gap-4 text-[17px] leading-relaxed">

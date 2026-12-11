@@ -1,0 +1,43 @@
+---
+// Share buttons for a tool page. Links are filled in on the client from the
+// page's real address, so they work on any domain the site is served from.
+interface Props { title: string }
+const { title } = Astro.props;
+const nets = [
+  { id: 'x', label: 'X', color: '#111827' },
+  { id: 'whatsapp', label: 'WhatsApp', color: '#16a34a' },
+  { id: 'facebook', label: 'Facebook', color: '#1d4ed8' },
+  { id: 'reddit', label: 'Reddit', color: '#ea580c' },
+  { id: 'linkedin', label: 'LinkedIn', color: '#0369a1' },
+  { id: 'telegram', label: 'Telegram', color: '#0284c7' },
+];
+---
+<div class="kf-share mt-6 flex flex-wrap items-center gap-2" data-title={title}>
+  <span class="text-sm font-semibold mr-1">Know someone who needs this? Share it free:</span>
+  <button type="button" data-native class="hidden rounded-full bg-kiwi-600 text-white px-3.5 py-1.5 text-sm font-semibold hover:bg-kiwi-700 cursor-pointer">Share…</button>
+  {nets.map((n) => (
+    <a data-net={n.id} target="_blank" rel="noopener" class="rounded-full border border-line px-3 py-1.5 text-sm font-medium hover:text-white hover:bg-(--c) hover:border-(--c) transition-colors"
+      style={`--c:${n.color}`}>{n.label}</a>
+  ))}
+  <button type="button" data-copy class="rounded-full border border-line px-3 py-1.5 text-sm font-medium hover:bg-kiwi-50 dark:hover:bg-kiwi-900 cursor-pointer">Copy link</button>
+</div>
+<script is:inline>
+  document.querySelectorAll('.kf-share').forEach((bar) => {
+    const url = location.origin + location.pathname, title = bar.dataset.title;
+    const text = `${title}: free, no sign-up, and your files never leave your device.`;
+    const u = encodeURIComponent(url), t = encodeURIComponent(text);
+    const links = {
+      x: `https://x.com/intent/post?text=${t}&url=${u}`,
+      whatsapp: `https://wa.me/?text=${t}%20${u}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+      reddit: `https://www.reddit.com/submit?url=${u}&title=${encodeURIComponent(title + ' (free, runs in your browser)')}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+      telegram: `https://t.me/share/url?url=${u}&text=${t}`,
+    };
+    bar.querySelectorAll('[data-net]').forEach((a) => { a.href = links[a.dataset.net]; });
+    const nat = bar.querySelector('[data-native]');
+    if (navigator.share) { nat.classList.remove('hidden'); nat.onclick = () => navigator.share({ title, text, url }).catch(() => {}); }
+    const copy = bar.querySelector('[data-copy]');
+    copy.onclick = async () => { await navigator.clipboard.writeText(url); copy.textContent = 'Copied ✓'; setTimeout(() => (copy.textContent = 'Copy link'), 1500); };
+  });
+</script>
