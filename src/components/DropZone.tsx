@@ -16,16 +16,16 @@ function KiwiSlice() {
     <svg viewBox="0 0 200 200" class="w-full h-auto drop-shadow-[0_18px_30px_rgba(60,80,20,0.25)]" aria-hidden="true">
       <defs>
         <radialGradient id="flesh" cx="50%" cy="50%" r="50%">
-          <stop offset="0.22" stop-color="#f4f9d8" />
-          <stop offset="0.45" stop-color="#b9dc5a" />
-          <stop offset="0.9" stop-color="#7db72f" />
-          <stop offset="1" stop-color="#5f9622" />
+          <stop offset="0.22" stop-color="#f7fee7" />
+          <stop offset="0.45" stop-color="#bef264" />
+          <stop offset="0.9" stop-color="#4ade80" />
+          <stop offset="1" stop-color="#22c55e" />
         </radialGradient>
       </defs>
       <circle cx="100" cy="100" r="98" fill="#7a5a36" />
-      <circle cx="100" cy="100" r="91" fill="#a9d24a" />
+      <circle cx="100" cy="100" r="91" fill="#86efac" />
       <circle cx="100" cy="100" r="88" fill="url(#flesh)" />
-      <g stroke="#e9f5bf" stroke-opacity="0.55" stroke-width="1">
+      <g stroke="#f0fdf4" stroke-opacity="0.55" stroke-width="1">
         {Array.from({ length: 24 }, (_, i) => {
           const a = (i / 24) * Math.PI * 2;
           return <line key={i} x1={100 + Math.cos(a) * 30} y1={100 + Math.sin(a) * 30} x2={100 + Math.cos(a) * 84} y2={100 + Math.sin(a) * 84} />;
@@ -34,7 +34,7 @@ function KiwiSlice() {
       <g class="kiwi-seeds">
         {SEEDS.map((s, i) => <ellipse key={i} cx={s.x} cy={s.y} rx="4.2" ry="2.1" fill="#231a10" transform={`rotate(${s.deg} ${s.x} ${s.y})`} />)}
       </g>
-      <ellipse cx="100" cy="100" rx="24" ry="20" fill="#fbfde9" />
+      <ellipse cx="100" cy="100" rx="24" ry="20" fill="#ffffff" />
     </svg>
   );
 }

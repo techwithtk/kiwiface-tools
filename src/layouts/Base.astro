@@ -16,7 +16,7 @@ const pages = [
   { id: 'about', href: '/about/', label: 'About', icon: 'info' },
 ];
 const item = (on: boolean) =>
-  `flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-[15px] ${on ? 'bg-ink text-paper font-semibold' : 'hover:bg-kiwi-50 dark:hover:bg-zinc-800'}`;
+  `flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-[15px] ${on ? 'bg-kiwi-600 text-white font-semibold' : 'hover:bg-kiwi-50 dark:hover:bg-zinc-800'}`;
 ---
 <!doctype html>
 <html lang="en">
@@ -32,7 +32,7 @@ const item = (on: boolean) =>
     <meta property="og:url" content={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#5f9622" />
+    <meta name="theme-color" content="#22c55e" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="min-h-screen bg-paper text-ink antialiased">

@@ -1,48 +1,50 @@
 @import "tailwindcss";
 @import "@fontsource-variable/bricolage-grotesque/standard.css";
 
-/* KiwiFace palette: the inside of a kiwi. Pale flesh paper, olive-skin ink,
-   ripe green for actions, a lime marker for highlights. */
+/* KiwiFace palette: clean white page, fresh kiwi green for actions,
+   a lime marker for highlights, neutral greys for text. */
 @theme {
   --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f4f7ec;
-  --color-panel: #fbfcf6;
-  --color-line: #dbe3c8;
-  --color-ink: #1d2811;
-  --color-mute: #5b6949;
-  --color-skin: #8a6a45;
-  --color-lime: #e2f48f;
+  --color-paper: #ffffff;
+  --color-panel: #f4f7f2;
+  --color-line: #e3e8e1;
+  --color-ink: #111827;
+  --color-mute: #4b5563;
+  --color-skin: #7a5a36;
+  --color-lime: #d9f99d;
 
-  --color-kiwi-50: #eef6e0;
-  --color-kiwi-100: #dcedc0;
-  --color-kiwi-500: #7db72f;
-  --color-kiwi-600: #5f9622;
-  --color-kiwi-700: #4a7719;
-  --color-kiwi-900: #2a4210;
+  --color-kiwi-50: #f0fdf4;
+  --color-kiwi-100: #dcfce7;
+  --color-kiwi-200: #bbf7d0;
+  --color-kiwi-500: #22c55e;
+  --color-kiwi-600: #16a34a;
+  --color-kiwi-700: #15803d;
+  --color-kiwi-800: #166534;
+  --color-kiwi-900: #14532d;
 
-  /* Tool UIs use zinc; tint it toward olive so every tool matches the shell. */
-  --color-zinc-50: #f7f9f1;
-  --color-zinc-100: #eef2e4;
-  --color-zinc-200: #dbe3c8;
-  --color-zinc-300: #c4cfae;
-  --color-zinc-400: #9aa88a;
-  --color-zinc-500: #6b7a58;
-  --color-zinc-600: #515f40;
-  --color-zinc-700: #3a462c;
-  --color-zinc-800: #2c3820;
-  --color-zinc-900: #19210f;
-  --color-zinc-950: #12180b;
+  /* Tool UIs use zinc; keep it a clean neutral grey. */
+  --color-zinc-50: #f9fafb;
+  --color-zinc-100: #f3f4f6;
+  --color-zinc-200: #e5e7eb;
+  --color-zinc-300: #d1d5db;
+  --color-zinc-400: #9ca3af;
+  --color-zinc-500: #6b7280;
+  --color-zinc-600: #4b5563;
+  --color-zinc-700: #374151;
+  --color-zinc-800: #1f2937;
+  --color-zinc-900: #111827;
+  --color-zinc-950: #0b0f14;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #12180b;
-    --color-panel: #19210f;
-    --color-line: #2c3820;
-    --color-ink: #eef3e2;
-    --color-mute: #9aa88a;
-    --color-lime: #46590f;
+    --color-paper: #0c0f0d;
+    --color-panel: #151a16;
+    --color-line: #262d28;
+    --color-ink: #f3f4f6;
+    --color-mute: #9ca3af;
+    --color-lime: #3f6212;
   }
 }
 
