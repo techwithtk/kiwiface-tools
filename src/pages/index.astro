@@ -6,10 +6,10 @@ import { CATEGORIES } from '../tools/categories';
 import { tools, toolsIn, toolBySlug } from '../tools';
 
 const cats = CATEGORIES.map((c) => ({ ...c, count: toolsIn(c.id).length })).filter((c) => c.count > 0);
-const POPULAR = ['merge-pdf', 'compress-pdf', 'image-compressor', 'jpg-to-pdf', 'pdf-to-jpg', 'image-resizer', 'percentage-calculator', 'cm-to-inches', 'kg-to-lbs', 'celsius-to-fahrenheit', 'bmi-calculator', 'json-formatter'];
+const POPULAR = ['merge-pdf', 'compress-pdf', 'image-compressor', 'jpg-to-pdf', 'pdf-to-jpg', 'image-resizer', 'percentage-calculator', 'cm-to-inches', 'kg-to-lbs', 'celsius-to-fahrenheit', 'bmi-calculator', 'json-formatter', 'qr-code-generator', 'word-counter', 'color-picker', 'sql-formatter'];
 const popular = POPULAR.map(toolBySlug).filter((t) => t !== undefined);
 ---
-<Base title="KiwiFace: free tools that run in your browser" description={`${tools.length} free tools for PDFs, images, unit conversions, calculators and developers. No upload, no sign-up. Everything runs on your device.`}>
+<Base title="KiwiFace: free tools that run in your browser" description={`${tools.length} free tools for PDFs, images, text, colours, QR codes, unit conversions, calculators and developers. No upload, no sign-up. Everything runs on your device.`}>
   <section class="text-center grid gap-4 py-8">
     <h1 class="text-4xl md:text-5xl font-bold">Free tools. <span class="text-kiwi-600">Right in your browser.</span></h1>
     <p class="text-lg text-zinc-600 dark:text-zinc-400">{tools.length} tools. No upload, no sign-up, no watermark. Open source.</p>

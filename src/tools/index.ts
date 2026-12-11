@@ -3,11 +3,14 @@ import { imageTools } from './image';
 import { pdfTools } from './pdf';
 import { unitTools } from './conv/units';
 import { calcTools } from './calc';
+import { textTools } from './text';
+import { colorTools } from './color';
+import { qrTools } from './qr';
 import { validateRegistry } from './validate';
 import type { CategoryId, ToolDef } from './types';
 import type { SearchEntry } from '../lib/search';
 
-export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...unitTools, ...calcTools, ...developerTools];
+export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...developerTools];
 validateRegistry(tools);
 
 const bySlug = new Map(tools.map((t) => [t.slug, t]));
