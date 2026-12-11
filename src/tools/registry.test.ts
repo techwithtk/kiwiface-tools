@@ -36,6 +36,13 @@ describe('registry', () => {
       expect(q && unitOf(q, String(t.params.from)) && unitOf(q, String(t.params.to)), t.slug).toBeTruthy();
     }
   });
+  it('has video and AI tools with known ops', () => {
+    const vid = tools.filter((t) => t.category === 'video');
+    expect(vid.length).toBeGreaterThanOrEqual(20);
+    const ops = ['convert', 'compress', 'trim', 'resize', 'mute', 'audio', 'rotate', 'flip', 'crop', 'gif', 'frames', 'thumbnail', 'info', 'slideshow'];
+    for (const t of vid) expect(ops, t.slug).toContain(t.params.op);
+    for (const t of tools.filter((t) => t.engine === 'ai-image')) expect(['txt2img', 'remove-bg', 'upscale', 'depth'], t.slug).toContain(t.params.task);
+  });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');

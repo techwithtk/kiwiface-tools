@@ -1,6 +1,6 @@
 import type { EngineId } from '../engines/ids';
 
-export type CategoryId = 'pdf' | 'image' | 'developer' | 'converter' | 'calculator' | 'text' | 'color' | 'qr' | 'random';
+export type CategoryId = 'pdf' | 'image' | 'developer' | 'converter' | 'calculator' | 'text' | 'color' | 'qr' | 'random' | 'video' | 'ai';
 
 export interface FaqItem { q: string; a: string }
 
