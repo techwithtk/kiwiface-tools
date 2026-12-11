@@ -406,7 +406,10 @@ export const MORE: Record<string, Calc> = {
       const b = num(v, 'b'), e = num(v, 'e'), r = b ** e;
       if (Number.isNaN(r)) throw new Error('A negative base with a fractional exponent has no real answer.');
       const exact = Number.isInteger(b) && Number.isInteger(e) && e >= 0 && e <= 2000 ? big(BigInt(b) ** BigInt(e)) : null;
-      return [{ label: 'Result', value: exact && exact.length < 400 ? exact : sig(r, 12) }, { label: 'Scientific notation', value: r.toExponential(8) }];
+      if (!Number.isFinite(r) && !exact) throw new Error('The result is too large to show. Try a smaller exponent.');
+      const digits = exact?.replace(/[^\d]/g, '');
+      const sci = Number.isFinite(r) ? r.toExponential(8).replace(/\.?0+e/, 'e') : `${digits![0]}.${digits!.slice(1, 9)}e+${digits!.length - 1}`.replace(/\.?0+e/, 'e');
+      return [{ label: 'Result', value: exact && exact.length < 400 ? exact : Number.isFinite(r) ? sig(r, 12) : `${digits!.length.toLocaleString('en-US')}-digit number` }, { label: 'Scientific notation', value: sci }];
     },
   },
   'root': {

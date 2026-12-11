@@ -7,18 +7,19 @@ export function parseCsv(text: string, delim = ','): string[][] {
   let row: string[] = [];
   let field = '';
   let quoted = false;
+  let start = true; // a quote is special only at the start of a field (RFC 4180), so 5" screen stays literal
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
       else if (c === '"') quoted = false;
       else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === delim) { row.push(field); field = ''; }
+    } else if (c === '"' && start) { quoted = true; start = false; }
+    else if (c === delim) { row.push(field); field = ''; start = true; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); rows.push(row); row = []; field = '';
-    } else field += c;
+      row.push(field); rows.push(row); row = []; field = ''; start = true;
+    } else { field += c; start = false; }
   }
   if (field !== '' || row.length) { row.push(field); rows.push(row); }
   return rows;

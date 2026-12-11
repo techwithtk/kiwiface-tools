@@ -9,8 +9,8 @@ describe('devtools ops', () => {
     expect(ts).toContain('owner: Owner;');
     expect(ts).toContain('b?: boolean;');
     const go = jsonToGo('{"user_id":1,"price":2.5,"name":"x"}');
-    expect(go).toContain('UserId int64 `json:"user_id"`');
-    expect(go).toContain('Price float64');
+    expect(go).toMatch(/UserID\s+int64\s+`json:"user_id"`/);
+    expect(go).toMatch(/Price\s+float64/);
   });
   it('tables', () => {
     expect(csvToMarkdown('a,b\n1,"x|y"')).toBe('| a | b |\n| --- | --- |\n| 1 | x\\|y |');

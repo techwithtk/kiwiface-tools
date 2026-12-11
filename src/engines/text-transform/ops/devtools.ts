@@ -47,11 +47,23 @@ export function jsonToTs(input: string, root = 'Root'): string {
 }
 
 // ---------- JSON -> Go ----------
+const INITIALISMS = new Set(['id', 'url', 'uri', 'api', 'http', 'https', 'json', 'xml', 'html', 'css', 'uuid', 'ip', 'sql', 'tcp', 'udp', 'ui', 'os', 'cpu', 'ttl', 'utc', 'ssh', 'tls', 'dns', 'eof', 'acl', 'sku']);
+/** Exported Go identifier: PascalCase words, common initialisms upper-cased (UserID, APIURL), never starting with a digit. */
+export const goIdent = (s: string) => {
+  const words = s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const id = words.map((w) => (INITIALISMS.has(w.toLowerCase()) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join('');
+  return !id ? 'Field' : /^\d/.test(id) ? `Num${id}` : id;
+};
+/** gofmt-style alignment of struct field columns. */
+const alignGo = (rows: [string, string, string][]) => {
+  const a = Math.max(...rows.map((r) => r[0].length)), b = Math.max(...rows.map((r) => r[1].length));
+  return rows.map(([n, t, tag]) => `\t${n.padEnd(a)} ${t.padEnd(b)} ${tag}`).join('\n');
+};
 export function jsonToGo(input: string, root = 'Root'): string {
   const data = json(input);
   const out: string[] = [];
   const used = new Set<string>();
-  const name = (hint: string) => { let n = pascal(hint), i = 2; while (used.has(n)) n = `${pascal(hint)}${i++}`; used.add(n); return n; };
+  const name = (hint: string) => { let n = goIdent(hint), i = 2; while (used.has(n)) n = `${goIdent(hint)}${i++}`; used.add(n); return n; };
   const goType = (vals: unknown[], hint: string): string => {
     const nn = vals.filter((v) => v !== null);
     if (!nn.length) return 'interface{}';
@@ -65,16 +77,18 @@ export function jsonToGo(input: string, root = 'Root'): string {
   const struct = (objs: Record<string, unknown>[], hint: string): string => {
     const n = name(hint);
     const { keys, total } = mergeShapes(objs);
-    const fields = [...keys].map(([k, e]) => {
+    const taken = new Set<string>();
+    const fields = [...keys].map(([k, e]): [string, string, string] => {
       const t = goType(e.vals, k);
       const optional = e.n < total || e.vals.some((v) => v === null);
-      return `\t${pascal(k)} ${optional && !t.startsWith('[]') && t !== 'interface{}' ? '*' : ''}${t} \`json:"${k}${optional ? ',omitempty' : ''}"\``;
+      let f = goIdent(k), i = 2; while (taken.has(f)) f = `${goIdent(k)}${i++}`; taken.add(f);
+      return [f, `${optional && !t.startsWith('[]') && t !== 'interface{}' ? '*' : ''}${t}`, `\`json:"${k}${optional ? ',omitempty' : ''}"\``];
     });
-    out.push(`type ${n} struct {\n${fields.join('\n')}\n}`);
+    out.push(fields.length ? `type ${n} struct {\n${alignGo(fields)}\n}` : `type ${n} struct{}`);
     return n;
   };
   const t = goType([data], root);
-  if (!isObj(data)) out.push(`type ${pascal(root)} ${t}`);
+  if (!isObj(data)) out.push(`type ${goIdent(root)} ${t}`);
   return out.reverse().join('\n\n');
 }
 
@@ -174,7 +188,7 @@ export function chmod(s: string): string {
 export const toUnicodeEscape = (s: string) => [...s].map((c) => { const cp = c.codePointAt(0)!; return cp < 128 && cp >= 32 ? c : cp > 0xffff ? `\\u{${cp.toString(16)}}` : `\\u${cp.toString(16).padStart(4, '0')}`; }).join('');
 export const fromUnicodeEscape = (s: string) => s.replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})/g, (_, a, b, c) => String.fromCodePoint(parseInt(a ?? b ?? c, 16)));
 export const sqlEscape = (s: string) => `'${s.replace(/'/g, "''")}'`;
-export const regexEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&');
+export const regexEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 // ---------- punycode (RFC 3492) ----------
 const B = 36, TMIN = 1, TMAX = 26, SKEW = 38, DAMP = 700;
@@ -223,8 +237,10 @@ export function punyDecodeLabel(input: string): string {
   }
   return String.fromCodePoint(...out);
 }
-export const toPunycode = (s: string) => s.trim().toLowerCase().split('.').map((l) => (/^[\x00-\x7f]*$/.test(l) ? l : `xn--${punyEncodeLabel(l.normalize('NFC'))}`)).join('.');
-export const fromPunycode = (s: string) => s.trim().split('.').map((l) => (/^xn--/i.test(l) ? punyDecodeLabel(l.slice(4).toLowerCase()) : l)).join('.');
+const perLine = (s: string, f: (line: string) => string) => s.split(/\r?\n/).map((l) => l.trim()).map((l) => (l ? f(l) : l)).join('\n').trim();
+const DOTS = /[.\u3002\uff0e\uff61]/;
+export const toPunycode = (s: string) => perLine(s, (d) => d.normalize('NFC').toLowerCase().replace(/[\u00ad\u200b\ufe00-\ufe0f]/g, '').split(DOTS).map((l) => (/^[\x00-\x7f]*$/.test(l) ? l : `xn--${punyEncodeLabel(l)}`)).join('.'));
+export const fromPunycode = (s: string) => perLine(s, (d) => d.split('.').map((l) => (/^xn--/i.test(l) ? punyDecodeLabel(l.slice(4).toLowerCase()) : l)).join('.'));
 
 // ---------- IP ----------
 export function ipToInt(s: string): number {
@@ -461,7 +477,7 @@ export const devtoolOps: Record<string, TextOp> = {
   'json-flatten': (s) => JSON.stringify(flatten(json(s)), null, 2),
   'json-unflatten': (s) => { const d = json(s); if (!isObj(d)) throw new Error('Paste a flat JSON object with dotted keys, like {"a.b": 1}.'); return JSON.stringify(unflatten(d), null, 2); },
   'json-to-toml': async (s) => { const { stringify } = await import('smol-toml'); const d = json(s); if (!isObj(d)) throw new Error('TOML needs a JSON object at the top level.'); return stringify(d); },
-  'toml-to-json': async (s) => { const { parse } = await import('smol-toml'); try { return JSON.stringify(parse(s), (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2); } catch (e) { throw new Error(String((e as Error).message).split('\n')[0]); } },
+  'toml-to-json': async (s) => { const { parse } = await import('smol-toml'); try { return JSON.stringify(parse(s, { integersAsBigInt: 'asNeeded' }), (_, v) => (typeof v === 'bigint' ? `__BIG__${v}__` : v), 2).replace(/"__BIG__(-?\d+)__"/g, '$1'); } catch (e) { throw new Error(String((e as Error).message).split('\n')[0]); } },
   'env-to-json': (s) => envToJson(s),
   'json-to-env': (s) => jsonToEnv(s),
   'number-to-words': (s) => numberToWords(s),

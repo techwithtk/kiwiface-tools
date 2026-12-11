@@ -90,7 +90,7 @@ export const utilTools: ToolDef[] = [
   u({ slug: 'regex-escape', title: 'Regex Escape', op: 'regex-escape', placeholder: 'price: $9.99 (USD) [approx.] + tax?',
     summary: 'Escape special characters so any text can be matched literally inside a regular expression.',
     keywords: ['regex escape', 'escape regex', 'escape special characters regex', 'regexp quote', 'literal regex'],
-    about: 'Characters such as . * + ? ^ $ ( ) [ ] { } | \\ / and - have special meaning in regular expressions. When you want to match text exactly, for example a price, a file path or user input, each of those characters needs a backslash in front. Paste the text and get a pattern that matches it literally in JavaScript, Python, PHP, Java, Go and most other regex engines.',
+    about: 'Characters such as . * + ? ^ $ ( ) [ ] { } | \\ and / have special meaning in regular expressions. When you want to match text exactly, for example a price, a file path or user input, each of those characters needs a backslash in front. Paste the text and get a pattern that matches it literally in JavaScript, Python, PHP, Java, Go and most other regex engines.',
     faq: [{ q: 'Why is the slash escaped?', a: 'JavaScript regex literals are delimited by slashes, so escaping / lets you paste the result between /.../ safely. It is harmless in other languages.' }, { q: 'Can I test the pattern?', a: 'Yes. Paste it into the KiwiFace Regex Tester to try it against sample text.' }] }),
 
   // ---------- line endings & escaping ----------
