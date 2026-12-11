@@ -43,6 +43,12 @@ describe('registry', () => {
     for (const t of vid) expect(ops, t.slug).toContain(t.params.op);
     for (const t of tools.filter((t) => t.engine === 'ai-image')) expect(['txt2img', 'remove-bg', 'upscale', 'depth'], t.slug).toContain(t.params.task);
   });
+  it('has audio tools with known ops', () => {
+    const aud = tools.filter((t) => t.category === 'audio');
+    expect(aud.length).toBeGreaterThanOrEqual(40);
+    const ops = ['convert', 'trim', 'volume', 'normalize', 'speed', 'reverse', 'fade', 'channels', 'samplerate', 'join', 'silence', 'bass', 'treble', 'vocals', '8d', 'echo', 'reverb', 'hum', 'loop', 'split', 'info', 'waveform', 'record', 'tone', 'noise'];
+    for (const t of aud) expect(ops, t.slug).toContain(t.params.op);
+  });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');

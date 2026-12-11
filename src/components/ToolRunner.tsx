@@ -24,6 +24,7 @@ const loaders: Record<EngineId, Loader> = {
   qr: () => import('../engines/qr/Ui'),
   random: () => import('../engines/random/Ui'),
   video: () => import('../engines/video/Ui'),
+  audio: () => import('../engines/audio/Ui'),
   'ai-image': () => import('../engines/ai/Ui'),
 };
 

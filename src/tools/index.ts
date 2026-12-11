@@ -9,11 +9,12 @@ import { qrTools } from './qr';
 import { randomTools } from './random';
 import { videoTools } from './video';
 import { aiTools } from './ai';
+import { audioTools } from './audio';
 import { validateRegistry } from './validate';
 import type { CategoryId, ToolDef } from './types';
 import type { SearchEntry } from '../lib/search';
 
-export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...aiTools, ...videoTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...randomTools, ...developerTools];
+export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...aiTools, ...videoTools, ...audioTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...randomTools, ...developerTools];
 validateRegistry(tools);
 
 const bySlug = new Map(tools.map((t) => [t.slug, t]));

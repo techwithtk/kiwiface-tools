@@ -7,6 +7,7 @@ export const CATEGORIES: Category[] = [
   { id: 'image', name: 'Images', description: 'Convert, compress, resize and edit images.', icon: '🖼️' },
   { id: 'ai', name: 'AI Images', description: 'Generate pictures from text, remove backgrounds, upscale photos and make depth maps, all on your device.', icon: '✨' },
   { id: 'video', name: 'Video', description: 'Convert, compress, trim, resize and mute videos, or turn them into GIFs and MP3s.', icon: '🎬' },
+  { id: 'audio', name: 'Audio', description: 'Convert, cut, join and edit audio, boost volume or bass, remove vocals and record your voice.', icon: '🎧' },
   { id: 'converter', name: 'Converters', description: 'Convert length, weight, temperature, volume, data and more.', icon: '📐' },
   { id: 'calculator', name: 'Calculators', description: 'Percentages, money, health, dates and maths.', icon: '🧮' },
   { id: 'text', name: 'Text', description: 'Count, clean, sort, encode and style text.', icon: '✍️' },
