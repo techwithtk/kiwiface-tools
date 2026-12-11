@@ -3,6 +3,13 @@
 // the browser cache; prompts and pictures never leave the device.
 import type { AiRequest, AiEvent, Task } from './types';
 
+// Send model downloads without a Referer. Hugging Face refuses requests that
+// come from some hosting addresses (workers.dev), and the page address is none
+// of its business anyway. Patched before any library captures fetch.
+const nativeFetch = self.fetch.bind(self);
+self.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
+  nativeFetch(input, { ...init, referrerPolicy: 'no-referrer' })) as typeof fetch;
+
 const post = (e: AiEvent, transfer: Transferable[] = []) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(e, transfer);
 const hasWebGpu = async () => {
   try { return !!(await (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu?.requestAdapter()); } catch { return false; }
@@ -24,6 +31,7 @@ async function getPipe(task: Exclude<Task, 'txt2img'>) {
     pipes.set(task, (async () => {
       const { pipeline, env } = await import('@huggingface/transformers');
       env.allowLocalModels = false;
+      env.fetch = self.fetch;
       const gpu = await hasWebGpu();
       const files = new Map<string, { loaded: number; total: number }>();
       const p = await pipeline(m.task as 'background-removal', m.id, {
@@ -79,23 +87,77 @@ type Ort = typeof import('onnxruntime-web/webgpu');
 type Session = Awaited<ReturnType<Ort['InferenceSession']['create']>>;
 let sd: Promise<{ ort: Ort; sessions: Record<string, Session>; tokenize: (t: string) => Promise<number[]> }> | null = null;
 
-async function cachedBytes(url: string, onBytes: (n: number) => void): Promise<ArrayBuffer> {
-  const cache = await caches.open('kiwiface-models');
-  const hit = await cache.match(url);
-  if (hit) { const b = await hit.arrayBuffer(); onBytes(b.byteLength); return b; }
-  const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error(`Could not download the model (${res.status}). Check your connection and try again.`);
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let n = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value); n += value.length; onBytes(n);
+const CHUNK = 64 * 1024 * 1024;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** fetch with retries: a dropped connection is retried with a growing pause. */
+async function fetchRetry(url: string, init: RequestInit, label: string): Promise<Response> {
+  let last: unknown;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const res = await fetch(url, init);
+      if (res.ok) return res;
+      last = new Error(`HTTP ${res.status}`);
+      if (res.status < 500 && res.status !== 429) break;
+    } catch (e) { last = e; }
+    await sleep(1500 * (i + 1));
   }
-  const blob = new Blob(chunks as BlobPart[]);
-  try { await cache.put(url, new Response(blob)); } catch { /* storage full: works without cache */ }
-  return blob.arrayBuffer();
+  const why = last instanceof Error ? last.message : String(last);
+  throw new Error(`Could not download ${label} from huggingface.co (${why}). Check your connection, turn off any ad or tracker blocker for this site, then press Generate again: finished parts are kept, so it continues where it stopped.`);
+}
+
+/**
+ * Download a large model file in 64 MB pieces. Each piece is saved in Cache
+ * Storage as soon as it arrives, so a dropped connection or a reload resumes
+ * instead of starting the 1.7 GB file again.
+ */
+async function cachedBytes(url: string, label: string, onBytes: (n: number) => void): Promise<ArrayBuffer> {
+  const cache = await caches.open('kiwiface-models');
+  const whole = await cache.match(url);
+  if (whole) { const b = await whole.arrayBuffer(); onBytes(b.byteLength); return b; }
+
+  const metaKey = `${url}?kf=size`;
+  let size = Number(await (await cache.match(metaKey))?.text() ?? 0);
+  if (!size) {
+    const head = await fetchRetry(url, { headers: { Range: 'bytes=0-0' } }, label);
+    size = Number(head.headers.get('content-range')?.split('/')[1] ?? head.headers.get('content-length') ?? 0);
+    await head.body?.cancel();
+    if (!size) throw new Error(`Could not read the size of ${label}.`);
+    await cache.put(metaKey, new Response(String(size)));
+  }
+
+  const parts: Blob[] = [];
+  let done = 0;
+  for (let start = 0, i = 0; start < size; start += CHUNK, i++) {
+    const end = Math.min(start + CHUNK, size) - 1;
+    const key = `${url}?kf=part${i}-${CHUNK}`;
+    let blob = await (await cache.match(key))?.blob();
+    if (!blob || blob.size !== end - start + 1) {
+      blob = undefined;
+      for (let attempt = 0; attempt < 4 && !blob; attempt++) {
+        try {
+          const res = await fetchRetry(url, { headers: { Range: `bytes=${start}-${end}` } }, label);
+          const reader = res.body!.getReader();
+          const chunks: Uint8Array[] = [];
+          let n = 0;
+          for (;;) {
+            const { done: fin, value } = await reader.read();
+            if (fin) break;
+            chunks.push(value); n += value.length; onBytes(done + n);
+          }
+          if (n !== end - start + 1) throw new Error('short read');
+          blob = new Blob(chunks as BlobPart[]);
+        } catch (e) {
+          if (attempt === 3) throw e instanceof Error && e.message.startsWith('Could not') ? e : new Error(`Could not download ${label} from huggingface.co (the connection dropped). Press Generate again: finished parts are kept, so it continues where it stopped.`);
+          await sleep(2000 * (attempt + 1));
+        }
+      }
+      try { await cache.put(key, new Response(blob)); } catch { /* storage full: still works this session */ }
+    }
+    parts.push(blob!);
+    done += blob!.size; onBytes(done);
+  }
+  return new Blob(parts).arrayBuffer();
 }
 
 function loadSd() {
@@ -110,7 +172,7 @@ function loadSd() {
     const done: Record<string, number> = {};
     const sessions: Record<string, Session> = {};
     for (const f of SD_FILES) {
-      const bytes = await cachedBytes(`${SD_BASE}/${f.path}`, (n) => {
+      const bytes = await cachedBytes(`${SD_BASE}/${f.path}`, f.name.replace('_', ' ') + ' model', (n) => {
         done[f.name] = n;
         post({ type: 'progress', phase: 'download', loaded: Object.values(done).reduce((a, b) => a + b, 0), total });
       });
@@ -126,6 +188,7 @@ function loadSd() {
     }
     const { AutoTokenizer, env } = await import('@huggingface/transformers');
     env.allowLocalModels = false;
+    env.fetch = self.fetch;
     const tok = await AutoTokenizer.from_pretrained('Xenova/clip-vit-base-patch16');
     (tok as unknown as { pad_token_id: number }).pad_token_id = 0;
     const tokenize = async (t: string) => {
