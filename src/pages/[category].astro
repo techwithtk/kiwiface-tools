@@ -3,17 +3,27 @@ import Base from '../layouts/Base.astro';
 import ToolCard from '../components/ToolCard.astro';
 import { CATEGORIES } from '../tools/categories';
 import { toolsIn } from '../tools';
+import { QUANTITIES } from '../engines/unit/units';
 
 export function getStaticPaths() {
   return CATEGORIES.filter((c) => toolsIn(c.id).length > 0).map((c) => ({ params: { category: c.id }, props: { cat: c } }));
 }
 const { cat } = Astro.props;
 const list = toolsIn(cat.id);
+// Converters are many: group them by quantity so the page stays scannable.
+const groups = cat.id === 'converter'
+  ? QUANTITIES.map((q) => ({ name: q.name, items: list.filter((t) => t.params.quantity === q.id) })).filter((g) => g.items.length)
+  : [{ name: '', items: list }];
 ---
 <Base title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`}>
   <h1 class="text-3xl font-bold">{cat.icon} {cat.name} tools</h1>
   <p class="text-zinc-500 mt-2">{cat.description}</p>
-  <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    {list.map((t) => <li><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
-  </ul>
+  {groups.map((g) => (
+    <section class="mt-8">
+      {g.name && <h2 class="text-xl font-semibold mb-3" id={g.name.toLowerCase().replace(/\s+/g, '-')}>{g.name} <span class="text-sm font-normal text-zinc-500">({g.items.length})</span></h2>}
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {g.items.map((t) => <li><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
+      </ul>
+    </section>
+  ))}
 </Base>

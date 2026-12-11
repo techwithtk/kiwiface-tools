@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { tools } from './index';
 import { ops } from '../engines/text-transform/ops';
 import { isIndexable } from './validate';
+import { CALCS } from '../engines/calc/calcs';
+import { quantity, unitOf } from '../engines/unit/units';
 
 describe('registry', () => {
   it('has at least 50 developer tools', () => {
@@ -16,6 +18,17 @@ describe('registry', () => {
   it('every PDF page-op tool uses a known op', () => {
     const known = ['merge', 'split', 'extract', 'delete', 'organize', 'reverse', 'rotate', 'numbers', 'watermark', 'metadata', 'strip-metadata', 'images', 'blank', 'flatten', 'crop', 'resize', 'info'];
     for (const t of tools.filter((t) => t.engine === 'pdf')) expect(known, t.slug).toContain(t.params.op);
+  });
+  it('has at least 150 converters and 30 calculators', () => {
+    expect(tools.filter((t) => t.category === 'converter').length).toBeGreaterThanOrEqual(150);
+    expect(tools.filter((t) => t.category === 'calculator').length).toBeGreaterThanOrEqual(30);
+  });
+  it('every calculator and converter points to real data', () => {
+    for (const t of tools.filter((t) => t.engine === 'calc')) expect(CALCS[String(t.params.calc)], t.slug).toBeDefined();
+    for (const t of tools.filter((t) => t.engine === 'unit')) {
+      const q = quantity(String(t.params.quantity));
+      expect(q && unitOf(q, String(t.params.from)) && unitOf(q, String(t.params.to)), t.slug).toBeTruthy();
+    }
   });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {

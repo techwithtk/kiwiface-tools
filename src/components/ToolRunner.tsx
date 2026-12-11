@@ -18,6 +18,8 @@ const loaders: Record<EngineId, Loader> = {
   pdf: () => import('../engines/pdf/Ui'),
   'pdf-render': () => import('../engines/pdf/RenderUi'),
   'pdf-sign': () => import('../engines/pdf/SignUi'),
+  unit: () => import('../engines/unit/Ui'),
+  calc: () => import('../engines/calc/Ui'),
 };
 
 interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; accepts?: string[] }
