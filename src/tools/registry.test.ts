@@ -55,6 +55,16 @@ describe('registry', () => {
     expect(ocr.length).toBeGreaterThanOrEqual(40);
     for (const t of ocr) expect(OCR_LANGS.map((l) => l.code), t.slug).toContain(t.params.lang);
   });
+  it('has speech tools with valid tasks and voices', async () => {
+    const { STT_LANGS, VOICES } = await import('../engines/speech/Ui');
+    const sp = tools.filter((t) => t.category === 'speech');
+    expect(sp.length).toBeGreaterThanOrEqual(25);
+    for (const t of sp) {
+      expect(['stt', 'tts'], t.slug).toContain(t.params.task);
+      if (t.params.lang) expect(STT_LANGS.map(([c]) => c), t.slug).toContain(t.params.lang);
+      if (t.params.voice) expect(VOICES.map(([v]) => v), t.slug).toContain(t.params.voice);
+    }
+  });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');

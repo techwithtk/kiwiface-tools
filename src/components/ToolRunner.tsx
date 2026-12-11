@@ -26,6 +26,7 @@ const loaders: Record<EngineId, Loader> = {
   video: () => import('../engines/video/Ui'),
   audio: () => import('../engines/audio/Ui'),
   ocr: () => import('../engines/ocr/Ui'),
+  speech: () => import('../engines/speech/Ui'),
   'ai-image': () => import('../engines/ai/Ui'),
 };
 
