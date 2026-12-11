@@ -49,6 +49,12 @@ describe('registry', () => {
     const ops = ['convert', 'trim', 'volume', 'normalize', 'speed', 'reverse', 'fade', 'channels', 'samplerate', 'join', 'silence', 'bass', 'treble', 'vocals', '8d', 'echo', 'reverb', 'hum', 'loop', 'split', 'info', 'waveform', 'record', 'tone', 'noise'];
     for (const t of aud) expect(ops, t.slug).toContain(t.params.op);
   });
+  it('has OCR tools for every language', async () => {
+    const { OCR_LANGS } = await import('../engines/ocr/langs');
+    const ocr = tools.filter((t) => t.category === 'ocr');
+    expect(ocr.length).toBeGreaterThanOrEqual(40);
+    for (const t of ocr) expect(OCR_LANGS.map((l) => l.code), t.slug).toContain(t.params.lang);
+  });
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');

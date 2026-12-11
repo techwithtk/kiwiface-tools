@@ -19,6 +19,7 @@ export const ICONS: Record<string, string> = {
   ai: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
   audio: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  ocr: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
   developer: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/>',
 };
 
@@ -36,6 +37,7 @@ export const TINTS: Record<string, { bg: string; fg: string }> = {
   ai: { bg: '#ffe0f0', fg: '#b0237a' },
   video: { bg: '#d9ecfb', fg: '#155f96' },
   audio: { bg: '#ffe8d6', fg: '#b3541e' },
+  ocr: { bg: '#e0f2fe', fg: '#0369a1' },
 };
 
 export const svg = (name: string, size = 18) =>
