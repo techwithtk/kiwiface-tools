@@ -129,7 +129,7 @@ function loadSd() {
     const tok = await AutoTokenizer.from_pretrained('Xenova/clip-vit-base-patch16');
     (tok as unknown as { pad_token_id: number }).pad_token_id = 0;
     const tokenize = async (t: string) => {
-      const { input_ids } = (tok as unknown as (t: string, o: object) => { input_ids: number[] })(t, { padding: true, max_length: 77, truncation: true, return_tensor: false });
+      const { input_ids } = (tok as unknown as (t: string, o: object) => { input_ids: number[] })(t, { padding: 'max_length', max_length: 77, truncation: true, return_tensor: false });
       return input_ids;
     };
     return { ort, sessions, tokenize };
