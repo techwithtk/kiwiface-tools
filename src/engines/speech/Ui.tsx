@@ -24,7 +24,7 @@ const MAX_TTS = 5000;
 let worker: Worker | null = null;
 const getWorker = () => (worker ??= new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
 
-function run(req: SpeechRequest, on: (e: SpeechEvent) => void): Promise<void> {
+export function run(req: SpeechRequest, on: (e: SpeechEvent) => void): Promise<void> {
   const w = getWorker();
   return new Promise((resolve, reject) => {
     w.onmessage = (m: MessageEvent<SpeechEvent>) => {

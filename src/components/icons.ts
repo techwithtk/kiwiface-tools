@@ -20,6 +20,7 @@ export const ICONS: Record<string, string> = {
   video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
   audio: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
   ocr: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+  creator: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   speech: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   developer: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/>',
 };
@@ -40,6 +41,7 @@ export const TINTS: Record<string, { bg: string; fg: string }> = {
   audio: { bg: '#ffe8d6', fg: '#b3541e' },
   ocr: { bg: '#e0f2fe', fg: '#0369a1' },
   speech: { bg: '#ede9fe', fg: '#6d28d9' },
+  creator: { bg: '#ffe4e6', fg: '#be123c' },
 };
 
 export const svg = (name: string, size = 18) =>

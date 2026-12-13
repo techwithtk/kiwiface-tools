@@ -10,6 +10,7 @@ import { randomTools } from './random';
 import { videoTools } from './video';
 import { aiTools } from './ai';
 import { photoTools } from './photo';
+import { creatorTools } from './creator';
 import { audioTools } from './audio';
 import { ocrTools } from './ocr';
 import { speechTools } from './speech';
@@ -17,7 +18,7 @@ import { validateRegistry } from './validate';
 import type { CategoryId, ToolDef } from './types';
 import type { SearchEntry } from '../lib/search';
 
-export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...aiTools, ...photoTools, ...videoTools, ...audioTools, ...ocrTools, ...speechTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...randomTools, ...developerTools];
+export const tools: ToolDef[] = [...pdfTools, ...imageTools, ...aiTools, ...photoTools, ...creatorTools, ...videoTools, ...audioTools, ...ocrTools, ...speechTools, ...unitTools, ...calcTools, ...textTools, ...colorTools, ...qrTools, ...randomTools, ...developerTools];
 validateRegistry(tools);
 
 const bySlug = new Map(tools.map((t) => [t.slug, t]));

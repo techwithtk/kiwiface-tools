@@ -56,6 +56,19 @@ describe('registry', () => {
     const { VOICES } = await import('../engines/audio/voices');
     for (const t of tools.filter((t) => t.params.op === 'voice')) expect(VOICES.map((v) => v[0]) as string[], t.slug).toContain(t.params.kind);
   });
+  it('has creator tools with known ops and options', async () => {
+    const { PLATFORMS } = await import('../engines/creator/plan');
+    const { STYLES } = await import('../engines/creator/Ui');
+    const cr = tools.filter((t) => t.category === 'creator');
+    expect(cr.length).toBeGreaterThanOrEqual(28);
+    for (const t of cr) {
+      expect(t.engine, t.slug).toBe('creator');
+      expect(['meme', 'thumbnail', 'reels', 'textvideo', 'autocaption', 'gif', 'hashtag'], t.slug).toContain(t.params.op);
+      if (t.params.platform) expect(Object.keys(PLATFORMS), t.slug).toContain(t.params.platform);
+      if (t.params.style && t.params.op !== 'meme') expect(Object.keys(STYLES), t.slug).toContain(t.params.style);
+      if (t.params.ratio) expect(['9:16', '1:1', '4:5', '16:9'], t.slug).toContain(t.params.ratio);
+    }
+  });
   it('has audio tools with known ops', () => {
     const aud = tools.filter((t) => t.category === 'audio');
     expect(aud.length).toBeGreaterThanOrEqual(40);

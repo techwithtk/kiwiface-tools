@@ -6,6 +6,7 @@ export const CATEGORIES: Category[] = [
   { id: 'pdf', name: 'PDF', description: 'Merge, split, compress and edit PDFs.', icon: '📄' },
   { id: 'image', name: 'Images', description: 'Convert, compress, resize and edit images.', icon: '🖼️' },
   { id: 'ai', name: 'AI Images', description: 'Generate pictures from text, remove backgrounds, upscale photos and make depth maps, all on your device.', icon: '✨' },
+  { id: 'creator', name: 'Creator Tools', description: 'Make memes, YouTube thumbnails, Reels and Shorts, captioned videos and hashtags for social media, free and without a watermark.', icon: '🎥' },
   { id: 'video', name: 'Video', description: 'Convert, compress, trim, resize and mute videos, or turn them into GIFs and MP3s.', icon: '🎬' },
   { id: 'audio', name: 'Audio', description: 'Convert, cut, join and edit audio, boost volume or bass, remove vocals and record your voice.', icon: '🎧' },
   { id: 'speech', name: 'Speech AI', description: 'Transcribe audio and video to text, make subtitles, translate speech and turn text into natural voices, all on your device.', icon: '🗣️' },
