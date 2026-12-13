@@ -17,7 +17,7 @@ const hasWebGpu = async () => {
 
 // ---------- Small vision models through Transformers.js ----------
 
-const MODELS: Record<Exclude<Task, 'txt2img'>, { task: string; id: string; gpu: string; cpu: string }> = {
+const MODELS: Record<Exclude<Task, 'txt2img' | 'caption'>, { task: string; id: string; gpu: string; cpu: string }> = {
   'remove-bg': { task: 'background-removal', id: 'onnx-community/ormbg-ONNX', gpu: 'fp16', cpu: 'q8' },
   upscale: { task: 'image-to-image', id: 'Xenova/swin2SR-classical-sr-x2-64', gpu: 'fp32', cpu: 'q8' },
   depth: { task: 'depth-estimation', id: 'onnx-community/depth-anything-v2-small', gpu: 'fp16', cpu: 'q8' },
@@ -25,7 +25,7 @@ const MODELS: Record<Exclude<Task, 'txt2img'>, { task: string; id: string; gpu: 
 
 const pipes = new Map<string, Promise<(input: unknown) => Promise<unknown>>>();
 
-async function getPipe(task: Exclude<Task, 'txt2img'>) {
+async function getPipe(task: Exclude<Task, 'txt2img' | 'caption'>) {
   const m = MODELS[task];
   if (!pipes.has(task)) {
     pipes.set(task, (async () => {
@@ -69,6 +69,63 @@ async function vision(req: Extract<AiRequest, { task: 'remove-bg' | 'upscale' | 
   const { depth } = (await pipe(img)) as { depth: InstanceType<typeof RawImage> };
   const resized = await depth.resize(img.width, img.height);
   return resized.toBlob('image/png') as Promise<Blob>;
+}
+
+// ---------- Florence-2: describe a picture in words ----------
+
+type Florence = {
+  model: { generate: (o: object) => Promise<unknown> };
+  processor: ((img: unknown) => Promise<object>) & { construct_prompts: (t: string) => string[]; post_process_generation: (t: string, task: string, size: [number, number]) => Record<string, string> };
+  tokenizer: ((t: string[]) => object) & { batch_decode: (ids: unknown, o: object) => string[] };
+};
+let florence: Promise<Florence> | null = null;
+
+function progressPoster() {
+  const files = new Map<string, { loaded: number; total: number }>();
+  return (i: { status: string; file?: string; loaded?: number; total?: number }) => {
+    if (i.status !== 'progress' || !i.file) return;
+    files.set(i.file, { loaded: i.loaded ?? 0, total: i.total ?? 0 });
+    let loaded = 0, total = 0;
+    files.forEach((f) => { loaded += f.loaded; total += f.total; });
+    post({ type: 'progress', phase: 'download', loaded, total });
+  };
+}
+
+function loadFlorence() {
+  florence ??= (async () => {
+    const { Florence2ForConditionalGeneration, AutoProcessor, AutoTokenizer, env } = await import('@huggingface/transformers');
+    env.allowLocalModels = false;
+    env.fetch = self.fetch;
+    const id = 'onnx-community/Florence-2-base-ft';
+    const gpu = await hasWebGpu();
+    const progress_callback = progressPoster();
+    const model = await Florence2ForConditionalGeneration.from_pretrained(id, {
+      device: gpu ? 'webgpu' : 'wasm',
+      dtype: (gpu
+        ? { embed_tokens: 'fp16', vision_encoder: 'q4', encoder_model: 'q4', decoder_model_merged: 'q4' }
+        : { embed_tokens: 'int8', vision_encoder: 'int8', encoder_model: 'int8', decoder_model_merged: 'int8' }) as never,
+      progress_callback,
+    });
+    const processor = await AutoProcessor.from_pretrained(id);
+    const tokenizer = await AutoTokenizer.from_pretrained(id);
+    return { model, processor, tokenizer } as unknown as Florence;
+  })();
+  florence.catch(() => { florence = null; });
+  return florence;
+}
+
+async function caption(req: Extract<AiRequest, { task: 'caption' }>): Promise<string> {
+  const { RawImage } = await import('@huggingface/transformers');
+  const { model, processor, tokenizer } = await loadFlorence();
+  post({ type: 'progress', phase: 'run' });
+  const task = { short: '<CAPTION>', detailed: '<DETAILED_CAPTION>', more: '<MORE_DETAILED_CAPTION>' }[req.detail];
+  const image = await RawImage.fromBlob(req.image);
+  const text = tokenizer(processor.construct_prompts(task));
+  const vision = await processor(image);
+  const ids = await model.generate({ ...text, ...vision, max_new_tokens: req.detail === 'short' ? 40 : 160, num_beams: 1 });
+  const raw = tokenizer.batch_decode(ids, { skip_special_tokens: false })[0];
+  const out = processor.post_process_generation(raw, task, [image.width, image.height]);
+  return String(out[task] ?? '').replace(/<\/?[a-z_]+>|<pad>/gi, '').replace(/\s+/g, ' ').trim();
 }
 
 // ---------- SD-Turbo text-to-image through ONNX Runtime Web (WebGPU) ----------
@@ -253,6 +310,7 @@ async function toPng(chw: Float32Array, w: number, h: number): Promise<Blob> {
 self.onmessage = async (e: MessageEvent<AiRequest>) => {
   try {
     const req = e.data;
+    if (req.task === 'caption') { post({ type: 'done', blobs: [], text: await caption(req) }); return; }
     const blobs = req.task === 'txt2img' ? await txt2img(req) : [await vision(req)];
     post({ type: 'done', blobs });
   } catch (err) {

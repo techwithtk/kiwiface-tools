@@ -149,3 +149,28 @@ export async function probe(file: File): Promise<Record<string, string>> {
   out.Size = `${(file.size / 1048576).toFixed(2)} MB`;
   return out;
 }
+
+/** Keep only a band of frequencies, like a phone line or an old radio. */
+export const bandpass = (p: Pcm, lo: number, hi: number) => render(p, {
+  chain: (c, s) => {
+    const h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = lo; h.Q.value = 0.9;
+    const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = hi; l.Q.value = 0.9;
+    s.connect(h).connect(l); return l;
+  },
+});
+
+export async function voice(p: Pcm, v: import('./voices').Voice): Promise<Pcm> {
+  const d = await import('./dsp');
+  switch (v) {
+    case 'chipmunk': return d.pitchShift(p, 1.75);
+    case 'kid': return treble(d.pitchShift(p, 1.3), 3);
+    case 'deep': return bass(d.pitchShift(p, 0.75), 4);
+    case 'giant': return reverb(await bass(d.pitchShift(p, 0.6), 6), 1.5, 0.25);
+    case 'robot': return d.ringMod(d.pitchShift(p, 0.95), 48, 0.9);
+    case 'alien': return d.ringMod(d.pitchShift(p, 1.25), 320, 0.5);
+    case 'monster': return d.drive(await bass(d.pitchShift(p, 0.55), 6), 3);
+    case 'telephone': return d.drive(await bandpass(p, 350, 3200), 2);
+    case 'radio': return d.drive(await bandpass(p, 500, 4500), 3);
+    case 'cave': return reverb(d.echo(p, 0.25, 0.35, 3), 3, 0.4);
+  }
+}

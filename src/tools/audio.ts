@@ -504,4 +504,62 @@ Pink noise is also the standard signal for setting up and measuring speakers.`,
       { q: 'Can I make it longer than 10 minutes?', a: 'Generate 10 minutes and repeat it with the Audio Looper.' },
     ],
   }),
+  a({
+    slug: 'voice-changer',
+    title: 'Voice Changer',
+    params: { op: 'voice', kind: 'robot', action: 'Change voice' },
+    summary: 'Change your voice with 10 effects: chipmunk, deep, robot, alien, monster, telephone and more. Record or upload. Free.',
+    keywords: ['voice changer', 'voice effects', 'change my voice', 'funny voice', 'voice modulator', 'voice filter'],
+    body: `Record yourself with the microphone or drop any audio or video file, pick a voice and download the result. There are ten effects: Chipmunk, Kid, Deep voice, Giant, Robot, Alien, Monster, Telephone, Old radio and Cave echo.
+
+The pitch effects raise or lower your voice without changing its speed, so you still sound natural, just higher or lower. Robot and Alien add a metallic ring, Telephone and Old radio squeeze the sound into a narrow band, and Cave adds echo and reverb.
+
+Use it for pranks, TikTok and Reels voiceovers, game characters, podcasts, or to hide your real voice in a recording you share.`,
+    faq: [
+      { q: 'Can I record directly?', a: 'Yes. Allow microphone access and press Start recording, or drop a file you already have.' },
+      { q: 'Does it work on video files?', a: 'Yes. The sound track of MP4, MOV and WebM videos is used, and you get an audio file back.' },
+    ],
+  }),
+  a({
+    slug: 'chipmunk-voice-changer',
+    title: 'Chipmunk Voice Changer',
+    params: { op: 'voice', kind: 'chipmunk', action: 'Make chipmunk voice' },
+    summary: 'Make any voice sound like a chipmunk: high, squeaky and fast-sounding, without changing the length. Record or upload.',
+    keywords: ['chipmunk voice', 'chipmunk voice changer', 'high pitch voice', 'squeaky voice', 'helium voice'],
+    body: `The chipmunk effect raises the pitch of a voice by nearly an octave, the cartoon squeak everyone recognises. Unlike speeding up the recording, this keeps the timing the same, so it lines up with your video.
+
+Record yourself or drop an audio or video file, then download the squeaky version as an MP3 for TikTok, Reels, birthday messages and pranks. Switch to another voice in the menu to compare.`,
+    faq: [
+      { q: 'Will the video stay in sync?', a: 'Yes. The pitch changes but the length does not, so it still matches the original video.' },
+      { q: 'Can I make it even higher?', a: 'Try the Kid voice for a milder version, or run the result through again for an extreme squeak.' },
+    ],
+  }),
+  a({
+    slug: 'deep-voice-changer',
+    title: 'Deep Voice Changer',
+    params: { op: 'voice', kind: 'deep', action: 'Make voice deeper' },
+    summary: 'Make your voice deeper and lower like a movie trailer or radio host. Record or upload any audio. Free, no upload.',
+    keywords: ['deep voice', 'deep voice changer', 'lower voice pitch', 'make voice deeper', 'bass voice', 'movie trailer voice'],
+    body: `Lower the pitch of any voice for a rich, deep sound with extra bass, the style of movie trailers, late-night radio and villains. Pick Giant or Monster in the menu for even lower, larger-than-life voices.
+
+The effect keeps the speed of the recording, so lip movements in a video still match. Record with the microphone or drop a voice note, podcast clip or video.`,
+    faq: [
+      { q: 'How much lower does it go?', a: 'Deep voice is about five semitones lower, Giant about nine, and Monster about ten with added grit.' },
+      { q: 'Can I use it to hide my voice?', a: 'It makes a voice much harder to recognise, but it is not a guarantee of anonymity.' },
+    ],
+  }),
+  a({
+    slug: 'robot-voice-changer',
+    title: 'Robot Voice Changer',
+    params: { op: 'voice', kind: 'robot', action: 'Make robot voice' },
+    summary: 'Turn any voice into a metallic robot voice in seconds. Record with your mic or upload a file. Free, private.',
+    keywords: ['robot voice', 'robot voice changer', 'robotic voice', 'dalek voice', 'metallic voice', 'ai robot voice'],
+    body: `The robot effect mixes your voice with a low hum, a technique called ring modulation that sci-fi films have used for decades. The result sounds metallic and mechanical while staying easy to understand.
+
+Record a line or drop a file, download the robot version and use it for games, videos, school projects or announcements. Try the Alien voice for a higher, stranger version.`,
+    faq: [
+      { q: 'How is the robot sound made?', a: 'Your voice is multiplied by a 48 Hz tone (ring modulation), which gives it a buzzing, metallic character.' },
+      { q: 'Can I turn text into a robot voice?', a: 'Yes. Make speech with the Text to Speech tool, then run the file through this changer.' },
+    ],
+  }),
 ];

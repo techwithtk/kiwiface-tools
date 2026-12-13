@@ -6,11 +6,12 @@ import { zip } from '../pdf/files';
 import { btn, btnPrimary, ErrorNote, input, Label } from '../../components/ui';
 import * as d from './dsp';
 import type { Format, Quality } from './run';
+import { VOICES, type Voice } from './voices';
 
 export type AudioOp =
   | 'convert' | 'trim' | 'volume' | 'normalize' | 'speed' | 'reverse' | 'fade' | 'channels' | 'samplerate' | 'join'
   | 'silence' | 'bass' | 'treble' | 'vocals' | '8d' | 'echo' | 'reverb' | 'hum' | 'loop' | 'split' | 'info' | 'waveform'
-  | 'record' | 'tone' | 'noise';
+  | 'record' | 'tone' | 'noise' | 'voice';
 
 interface Out { name: string; blob: Blob; url: string }
 const ACCEPT = 'audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.mp4,.mov,.m4r';
@@ -37,7 +38,7 @@ export default function AudioTool({ params }: EngineProps) {
   const [end, setEnd] = useState('');
   const [num, setNum] = useState(Number(params.value ?? defaults(op)));
   const [num2, setNum2] = useState(Number(params.value2 ?? (op === 'fade' ? 3 : op === 'tone' ? 5 : op === 'noise' ? 60 : op === 'echo' ? 0.4 : 0)));
-  const [choice, setChoice] = useState(String(params.kind ?? (op === 'hum' ? '50' : op === 'tone' ? 'sine' : op === 'noise' ? 'white' : op === 'silence' ? 'ends' : '')));
+  const [choice, setChoice] = useState(String(params.kind ?? (op === 'hum' ? '50' : op === 'tone' ? 'sine' : op === 'noise' ? 'white' : op === 'silence' ? 'ends' : op === 'voice' ? 'chipmunk' : '')));
   const [color, setColor] = useState('#16a34a');
 
   const file = files[0];
@@ -113,9 +114,10 @@ export default function AudioTool({ params }: EngineProps) {
         case 'echo': p = d.normalize(d.echo(p, num, num2 || 0.4), -1); break;
         case 'reverb': p = d.normalize(await r.reverb(p, num, 0.35), -1); break;
         case 'hum': p = await r.hum(p, choice === '60' ? 60 : 50); break;
+        case 'voice': p = d.normalize(await r.voice(p, choice as Voice), -1); break;
         case 'loop': if (num * d.duration(p) > 3600) throw new Error('The result would be over an hour long. Use fewer repeats.'); p = d.loop(p, num); break;
       }
-      const suffix = op === 'convert' ? '' : `-${op === 'trim' && params.maxLen ? 'ringtone' : op}`;
+      const suffix = op === 'convert' ? '' : `-${op === 'trim' && params.maxLen ? 'ringtone' : op === 'voice' ? choice : op}`;
       setOuts([await save(p, name + suffix)]);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -153,6 +155,7 @@ export default function AudioTool({ params }: EngineProps) {
       )}
 
       {op === 'record' && <Recorder disabled={busy} onDone={(b) => go(b)} />}
+      {op === 'voice' && !file && <div class="grid gap-1"><p class="text-sm text-zinc-500">Or record your voice now:</p><Recorder disabled={busy} onDone={(b) => setFiles([new File([b], 'my-voice.webm', { type: b.type || 'audio/webm' })])} /></div>}
 
       {ready && !NO_OUTPUT.includes(op) && op !== 'record' && (
         <div class="grid gap-3">
@@ -241,6 +244,7 @@ export default function AudioTool({ params }: EngineProps) {
       case '8d': return num$('Seconds per full circle', num, setNum, { min: 2, max: 30, step: 1 });
       case 'echo': return <div class="flex flex-wrap gap-3">{num$('Delay (seconds)', num, setNum, { min: 0.05, max: 2, step: 0.05 })}{num$('Echo strength (0 to 0.9)', num2, setNum2, { min: 0, max: 0.9, step: 0.05 })}</div>;
       case 'reverb': return num$('Room size (reverb seconds)', num, setNum, { min: 0.5, max: 8, step: 0.5 });
+      case 'voice': return pick('Voice', VOICES.map(([v, l]) => [v, l] as [string, string]));
       case 'hum': return pick('Mains frequency', [['50', '50 Hz (Europe, Asia, Africa, Australia)'], ['60', '60 Hz (Americas, parts of Japan)']]);
       case 'loop': return num$('Play it this many times', num, setNum, { min: 2, max: 100, step: 1 });
       case 'split': return num$('Length of each piece (seconds)', num, setNum, { min: 1, step: 1 });

@@ -30,6 +30,7 @@ const loaders: Record<EngineId, Loader> = {
   ocr: () => import('../engines/ocr/Ui'),
   speech: () => import('../engines/speech/Ui'),
   'ai-image': () => import('../engines/ai/Ui'),
+  photo: () => import('../engines/photo/Ui'),
 };
 
 interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; title?: string; accepts?: string[] }

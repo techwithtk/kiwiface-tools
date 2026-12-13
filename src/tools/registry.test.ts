@@ -43,10 +43,23 @@ describe('registry', () => {
     for (const t of vid) expect(ops, t.slug).toContain(t.params.op);
     for (const t of tools.filter((t) => t.engine === 'ai-image')) expect(['txt2img', 'remove-bg', 'upscale', 'depth'], t.slug).toContain(t.params.task);
   });
+  it('has photo tools with known ops and options', async () => {
+    const { PHOTO_SPECS } = await import('../engines/photo/layout');
+    const photo = tools.filter((t) => t.engine === 'photo');
+    expect(photo.length).toBeGreaterThanOrEqual(18);
+    for (const t of photo) {
+      expect(['bg', 'faces', 'fx', 'caption', 'enhance'], t.slug).toContain(t.params.op);
+      if (t.params.op === 'bg') expect(['color', 'blur', 'white', 'image', 'passport', 'avatar'], t.slug).toContain(t.params.mode);
+      if (t.params.op === 'fx') expect(['cartoon', 'sketch', 'pixel', 'ascii', 'popart'], t.slug).toContain(t.params.style);
+      if (t.params.spec) expect(PHOTO_SPECS.map((p) => p.id), t.slug).toContain(t.params.spec);
+    }
+    const { VOICES } = await import('../engines/audio/voices');
+    for (const t of tools.filter((t) => t.params.op === 'voice')) expect(VOICES.map((v) => v[0]) as string[], t.slug).toContain(t.params.kind);
+  });
   it('has audio tools with known ops', () => {
     const aud = tools.filter((t) => t.category === 'audio');
     expect(aud.length).toBeGreaterThanOrEqual(40);
-    const ops = ['convert', 'trim', 'volume', 'normalize', 'speed', 'reverse', 'fade', 'channels', 'samplerate', 'join', 'silence', 'bass', 'treble', 'vocals', '8d', 'echo', 'reverb', 'hum', 'loop', 'split', 'info', 'waveform', 'record', 'tone', 'noise'];
+    const ops = ['convert', 'trim', 'volume', 'normalize', 'speed', 'reverse', 'fade', 'channels', 'samplerate', 'join', 'silence', 'bass', 'treble', 'vocals', '8d', 'echo', 'reverb', 'hum', 'loop', 'split', 'info', 'waveform', 'record', 'tone', 'noise', 'voice'];
     for (const t of aud) expect(ops, t.slug).toContain(t.params.op);
   });
   it('has OCR tools for every language', async () => {

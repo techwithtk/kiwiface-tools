@@ -95,6 +95,43 @@ export function echo(p: Pcm, delaySec = 0.3, feedback = 0.4, repeats = 4): Pcm {
   });
 }
 
+/**
+ * Change pitch without changing length (granular overlap-add). ratio 2 is an
+ * octave up, 0.5 an octave down. Good for voice effects, not for music mastering.
+ */
+export function pitchShift(p: Pcm, ratio: number): Pcm {
+  if (ratio === 1) return p;
+  const N = 1 << Math.round(Math.log2(p.rate * 0.04)), hop = N / 4;
+  const win = new Float32Array(N).map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+  return map(p, (c) => {
+    const out = new Float32Array(c.length), norm = new Float32Array(c.length);
+    for (let t = 0; t < c.length; t += hop) {
+      // Read each grain faster or slower around its own centre, so it stays in place in time.
+      const centre = t + N / 2;
+      for (let i = 0; i < N && t + i < c.length; i++) {
+        const pos = centre + (i - N / 2) * ratio;
+        const k = Math.floor(pos), f = pos - k;
+        const v = k >= 0 && k + 1 < c.length ? c[k] * (1 - f) + c[k + 1] * f : 0;
+        out[t + i] += v * win[i]; norm[t + i] += win[i];
+      }
+    }
+    for (let i = 0; i < out.length; i++) if (norm[i] > 1e-3) out[i] /= norm[i];
+    return out;
+  });
+}
+
+/** Multiply by a sine: at 30 to 60 Hz it sounds like a robot, higher like a sci-fi alien. */
+export function ringMod(p: Pcm, freq: number, mix = 1): Pcm {
+  const w = (2 * Math.PI * freq) / p.rate;
+  return map(p, (c) => c.map((v, i) => v * (1 - mix) + v * Math.sin(w * i) * mix));
+}
+
+/** Soft clipping for a gritty, distorted sound. */
+export function drive(p: Pcm, amount = 4): Pcm {
+  const k = Math.tanh(amount);
+  return map(p, (c) => c.map((v) => Math.tanh(v * amount) / k));
+}
+
 export function concat(list: Pcm[]): Pcm {
   if (!list.length) throw new Error('Add at least one file.');
   const rate = list[0].rate, chs = Math.max(...list.map((p) => p.ch.length));

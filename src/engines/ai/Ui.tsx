@@ -3,30 +3,12 @@ import type { EngineProps } from '../types';
 import FilePicker from '../image/FilePicker';
 import { saveBlob } from '../image/render';
 import { btn, btnPrimary, ErrorNote, input, Label } from '../../components/ui';
-import { DOWNLOAD_MB, UPSCALE_MAX, scaleToFit, type AiEvent, type AiRequest, type Task } from './types';
+import { DOWNLOAD_MB, UPSCALE_MAX, scaleToFit, type AiRequest, type Task } from './types';
+import { runTask, StatusBar, type Status } from './client';
 
 interface Out { blob: Blob; url: string; name: string }
-type Status = { phase: 'download' | 'prepare' | 'run'; loaded?: number; total?: number } | null;
-
-let worker: Worker | null = null;
-const getWorker = () => (worker ??= new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
-
-function runTask(req: AiRequest, onStatus: (s: Status) => void): Promise<Blob[]> {
-  const w = getWorker();
-  return new Promise((resolve, reject) => {
-    w.onmessage = (e: MessageEvent<AiEvent>) => {
-      const m = e.data;
-      if (m.type === 'progress') onStatus(m);
-      else if (m.type === 'done') resolve(m.blobs);
-      else reject(new Error(m.message));
-    };
-    w.onerror = (e) => reject(new Error(e.message || 'The AI worker stopped. Reload the page and try again.'));
-    w.postMessage(req);
-  });
-}
 
 const stem = (n: string) => n.replace(/\.[^.]+$/, '') || 'image';
-const mb = (n: number) => `${Math.round(n / 1e6).toLocaleString()} MB`;
 
 export default function AiTool({ params }: EngineProps) {
   const task = params.task as Task;
@@ -76,11 +58,11 @@ export default function AiTool({ params }: EngineProps) {
         req = { task, prompt: prompt.trim(), seed, count };
       } else {
         if (!file) return;
-        req = task === 'upscale' ? { task, image: await shrink(file.f, file.w, file.h), scale } : { task, image: file.f };
+        req = task === 'upscale' ? { task, image: await shrink(file.f, file.w, file.h), scale } : { task: task as 'remove-bg' | 'depth', image: file.f };
       }
-      const blobs = await runTask(req, setStatus);
+      const { blobs } = await runTask(req, setStatus);
       const base = task === 'txt2img' ? prompt.trim().slice(0, 40).replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'kiwiface' : stem(file!.f.name);
-      const suffix = { txt2img: '', 'remove-bg': '-no-background', upscale: `-${scale}x`, depth: '-depth' }[task];
+      const suffix = { txt2img: '', 'remove-bg': '-no-background', upscale: `-${scale}x`, depth: '-depth', caption: '' }[task];
       setOuts(blobs.map((blob, i) => ({ blob, url: URL.createObjectURL(blob), name: `${base}${suffix}${blobs.length > 1 ? `-${i + 1}` : ''}.png` })));
       if (task === 'txt2img') setSeed((s) => s + count);
     } catch (e) { setErr((e as Error).message); }
@@ -154,22 +136,6 @@ export default function AiTool({ params }: EngineProps) {
         </section>
       )}
       {task === 'txt2img' && <p class="text-xs text-zinc-500">Powered by Stability AI. Model: SD-Turbo under the Stability AI Community License.</p>}
-    </div>
-  );
-}
-
-function StatusBar({ status }: { status: Status }) {
-  const frac = status?.total ? Math.min(1, (status.loaded ?? 0) / status.total) : null;
-  const text = !status ? 'Starting…'
-    : status.phase === 'download' ? `Downloading the model: ${mb(status.loaded ?? 0)} of ${mb(status.total ?? 0)}. This happens once.`
-    : status.phase === 'prepare' ? 'Loading the model into your graphics card…'
-    : status.total ? `Generating ${status.loaded} of ${status.total}…` : 'Working on your device…';
-  return (
-    <div class="grid gap-1" aria-live="polite">
-      <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-        {frac === null ? <div class="h-full w-1/3 bg-kiwi-500 animate-pulse" /> : <div class="h-full bg-kiwi-500 transition-[width]" style={{ width: `${Math.round(frac * 100)}%` }} />}
-      </div>
-      <p class="text-sm text-zinc-500">{text}</p>
     </div>
   );
 }

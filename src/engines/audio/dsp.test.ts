@@ -57,3 +57,19 @@ describe('audio dsp', () => {
     expect(d.formatTime(65.5)).toBe('1:05.5');
   });
 });
+
+describe('voice effects', () => {
+  const zc = (c: Float32Array) => { let n = 0; for (let i = 1; i < c.length; i++) if ((c[i - 1] < 0) !== (c[i] < 0)) n++; return n; };
+  it('pitchShift keeps length and moves the pitch', () => {
+    const p = d.tone(220, 1, 'sine', 16000);
+    const up = d.pitchShift(p, 2), down = d.pitchShift(p, 0.5);
+    expect(d.frames(up)).toBe(d.frames(p));
+    const base = zc(p.ch[0].subarray(2000, 14000));
+    expect(zc(up.ch[0].subarray(2000, 14000)) / base).toBeGreaterThan(1.8);
+    expect(zc(down.ch[0].subarray(2000, 14000)) / base).toBeLessThan(0.6);
+  });
+  it('ringMod and drive stay in range', () => {
+    const p = d.tone(300, 0.5, 'sine', 16000, 0.9);
+    for (const q of [d.ringMod(p, 50), d.drive(p, 4)]) expect(d.peak(q)).toBeLessThanOrEqual(1.0001);
+  });
+});
