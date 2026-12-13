@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { zipSync } from 'fflate';
 import type { EngineProps } from '../types';
 import FilePicker from './FilePicker';
 import { loadImage, renderImage, renderToSize, saveBlob, type LoadedImage } from './render';
@@ -23,6 +24,7 @@ export default function ImageTool({ params, accepts }: EngineProps) {
   const [results, setResults] = useState<Result[]>([]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(0);
   const [format, setFormat] = useState<ImageFormat | 'keep'>((params.output as ImageFormat | 'keep') ?? 'keep');
   const [quality, setQuality] = useState(Number(params.quality ?? 80));
   const [width, setWidth] = useState(Number(params.width ?? 0));
@@ -63,7 +65,9 @@ export default function ImageTool({ params, accepts }: EngineProps) {
     setBusy(true); setErr('');
     results.forEach((r) => URL.revokeObjectURL(r.url));
     const out: Result[] = [];
+    setDone(0);
     for (const it of items) {
+      setDone(out.length);
       try {
         const fmt = targetFormat(it);
         const base = has('crop') ? { width: crop.width, height: crop.height } : { width: it.img.width, height: it.img.height };
@@ -184,7 +188,7 @@ export default function ImageTool({ params, accepts }: EngineProps) {
               <label class="grid gap-1"><Label>Strength: {amount}{filterName === 'blur' ? 'px' : '%'}</Label>
                 <input type="range" min={0} max={filterName === 'blur' ? 40 : ['brightness', 'contrast', 'saturate'].includes(filterName) ? 300 : 100} value={amount} onInput={num(setAmount)} /></label>
             )}
-            <button type="button" class={btnPrimary} disabled={busy} onClick={run}>{busy ? 'Working…' : String(params.action ?? 'Convert')}</button>
+            <button type="button" class={btnPrimary} disabled={busy} onClick={run}>{busy ? (items.length > 1 ? `Working… ${done + 1} of ${items.length}` : 'Working…') : items.length > 1 ? `${String(params.action ?? 'Convert')} all ${items.length}` : String(params.action ?? 'Convert')}</button>
             <button type="button" class={btn} onClick={() => { setItems([]); setResults([]); }}>Clear</button>
           </div>
         </div>
@@ -196,7 +200,7 @@ export default function ImageTool({ params, accepts }: EngineProps) {
       {results.length > 0 && (
         <div class="grid gap-2">
           <div class="flex items-center justify-between"><Label>Results</Label>
-            {results.length > 1 && <button type="button" class={btn} onClick={() => results.forEach((r, i) => setTimeout(() => saveBlob(r.blob, r.name), i * 300))}>Download all</button>}</div>
+            {results.length > 1 && <button type="button" class={btnPrimary} onClick={() => saveZip(results)}>Download all {results.length} as ZIP</button>}</div>
           <ul class="grid gap-2">
             {results.map((r) => (
               <li key={r.url} class="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 dark:border-zinc-800 p-2">
@@ -210,4 +214,17 @@ export default function ImageTool({ params, accepts }: EngineProps) {
       )}
     </div>
   );
+}
+
+/** One ZIP for a batch: browsers block a long run of separate downloads. Names are made unique. */
+async function saveZip(results: { name: string; blob: Blob }[]) {
+  const used = new Map<string, number>();
+  const files: Record<string, Uint8Array> = {};
+  for (const r of results) {
+    const n = used.get(r.name) ?? 0;
+    used.set(r.name, n + 1);
+    const name = n ? r.name.replace(/(\.[^.]+)?$/, (ext) => `-${n + 1}${ext}`) : r.name;
+    files[name] = new Uint8Array(await r.blob.arrayBuffer());
+  }
+  saveBlob(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), 'kiwiface-images.zip');
 }

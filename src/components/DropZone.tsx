@@ -1,8 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { toolsForFile } from '../lib/detect';
 import type { SearchEntry } from '../lib/search';
 import { loadIndex } from './CommandPalette';
-import { saveHandoff } from '../lib/handoff';
+import { loadHandoff, saveHandoff } from '../lib/handoff';
 
 // Seeds sit on two rings around the core, each pointing outward like a real slice.
 const SEEDS = Array.from({ length: 34 }, (_, i) => {
@@ -40,7 +40,7 @@ function KiwiSlice() {
   );
 }
 
-export default function DropZone() {
+export default function DropZone({ shared = false }: { shared?: boolean }) {
   const [over, setOver] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [matches, setMatches] = useState<SearchEntry[]>([]);
@@ -51,6 +51,17 @@ export default function DropZone() {
     saveHandoff({ name: f.name, type: f.type, blob: f, from: 'home', at: Date.now() });
     setMatches(toolsForFile(await loadIndex(), f).slice(0, 10));
   }
+
+  // Opened from Android's share sheet: the service worker already kept the file.
+  useEffect(() => {
+    if (!shared) return;
+    loadHandoff().then(async (h) => {
+      if (!h || h.from !== 'share') return;
+      const f = new File([h.blob], h.name, { type: h.type });
+      setFile(f);
+      setMatches(toolsForFile(await loadIndex(), f).slice(0, 12));
+    });
+  }, [shared]);
 
   return (
     <div class="grid gap-4 justify-items-center">
@@ -69,7 +80,7 @@ export default function DropZone() {
         <p class="text-mute">We suggest tools for it. The file never leaves your device.</p>
       </div>
       {file && (
-        <div class="w-full max-w-md text-center text-sm" aria-live="polite">
+        <div class={`w-full max-w-md text-center text-sm ${shared ? 'order-first mb-4' : ''}`} aria-live="polite">
           {matches.length ? (
             <>
               <p class="mb-2 text-mute">Tools for <strong class="text-ink">{file.name}</strong></p>

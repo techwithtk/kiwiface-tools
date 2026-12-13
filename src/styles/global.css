@@ -2,6 +2,9 @@
 @import "@fontsource/bagel-fat-one/latin-400.css";
 @import "@fontsource-variable/gabarito/index.css";
 
+/* dark: follows data-theme on <html>, set before paint from the saved choice or the system setting. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /* KiwiFace: colours cut straight from a kiwi.
    flesh green, leaf green for actions, seed brown-black for ink and outlines,
    core yellow for highlights, skin brown for warm accents. */
@@ -47,20 +50,19 @@
 }
 
 /* Dark mode is the inside of the skin: warm brown, never plain black. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #1c140c;
-    --color-panel: #281d12;
-    --color-line: #47372a;
-    --color-ink: #fbf4e2;
-    --color-mute: #c9bda4;
-    --color-lime: #4d5a1d;
-    --color-seed: #0f0a05;
-    --color-kiwi-500: #a3d94b;
-  }
+[data-theme=dark] {
+  color-scheme: dark;
+  --color-paper: #1c140c;
+  --color-panel: #281d12;
+  --color-line: #47372a;
+  --color-ink: #fbf4e2;
+  --color-mute: #c9bda4;
+  --color-lime: #4d5a1d;
+  --color-seed: #0f0a05;
+  --color-kiwi-500: #a3d94b;
 }
 
-html { color-scheme: light dark; }
+html { color-scheme: light; }
 body { font-optical-sizing: auto; }
 
 /* Headlines: chunky Bagel, tight. Page titles and section heads only. */
@@ -77,7 +79,7 @@ body { font-optical-sizing: auto; }
   padding-inline: 0.06em;
   box-decoration-break: clone;
 }
-@media (prefers-color-scheme: dark) { .mark { background: none; color: var(--color-flesh); } }
+[data-theme=dark] .mark { background: none; color: var(--color-flesh); }
 
 /* The cutting board every tool sits on: thick seed outline and a hard shadow. */
 .board {
@@ -112,3 +114,6 @@ body { font-optical-sizing: auto; }
   .tilt { transition: transform 160ms ease-out; }
   .tilt:hover, .tilt:focus-visible { transform: rotate(0deg) scale(1.04) !important; }
 }
+
+/* Theme switch: show the moon in light mode, the sun in dark mode. */
+[data-theme=dark] .theme-moon, :root:not([data-theme=dark]) .theme-sun { display: none; }

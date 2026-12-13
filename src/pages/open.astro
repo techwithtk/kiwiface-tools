@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import DropZone from '../components/DropZone';
+---
+<Base active="" crumbs={[{ label: "Open a file" }]} title="Open a file: KiwiFace" description="Pick a free KiwiFace tool for a file you shared from your phone. The file stays on your device." noindex>
+  <h1 class="display text-5xl md:text-6xl mb-3">Pick a tool for your file</h1>
+  <p class="text-mute mb-10">Your file is on this device only. Choose what to do with it, or drop a different one on the kiwi.</p>
+  <DropZone client:load shared />
+</Base>
