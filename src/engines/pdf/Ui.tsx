@@ -1,6 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { EngineProps } from '../types';
+import { useDragSort } from '../../lib/dragsort';
 import FilePicker from '../image/FilePicker';
 import { btn, btnPrimary, ErrorNote, input } from '../../components/ui';
 import { formatBytes } from '../image/plan';
@@ -36,6 +37,9 @@ export default function PdfTool({ params }: EngineProps) {
 
   const [spec, setSpec] = useState('');
   const [order, setOrder] = useState<number[]>([]);
+  const dragImg = useDragSort(setImgs);
+  const dragPdf = useDragSort(setPdfs);
+  const dragPage = useDragSort(setOrder);
   const [angle, setAngle] = useState(Number(params.angle ?? 90));
   const [splitMode, setSplitMode] = useState(String(params.mode ?? 'each'));
   const [every, setEvery] = useState(2);
@@ -174,13 +178,13 @@ export default function PdfTool({ params }: EngineProps) {
         {imgs.length > 0 && (
           <>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm text-zinc-600 dark:text-zinc-400">{imgs.length} image{imgs.length === 1 ? '' : 's'}, one per page, in this order.</span>
+              <span class="text-sm text-zinc-600 dark:text-zinc-400">{imgs.length} image{imgs.length === 1 ? '' : 's'}, one per page, in this order. Drag to reorder.</span>
               <button type="button" class={btn} onClick={() => setImgs((l) => [...l].sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true })))}>Sort A–Z</button>
               <button type="button" class={btn} onClick={() => { imgs.forEach((i) => URL.revokeObjectURL(i.url)); setImgs([]); setOut([]); }}>Clear</button>
             </div>
             <ol class="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
-              {imgs.map((im, i) => (
-                <li key={im.url} class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-1.5 text-center text-xs">
+              {imgs.map((im, i) => { const d = dragImg(i); return (
+                <li key={im.url} {...d} class={`${d.class} rounded-lg border border-zinc-200 dark:border-zinc-800 p-1.5 text-center text-xs`}>
                   <img src={im.url} alt={im.file.name} class="mx-auto h-24 object-contain" />
                   <p class="truncate" title={im.file.name}>{i + 1}. {im.file.name}</p>
                   <div class="mt-1 flex justify-center gap-1">
@@ -189,7 +193,7 @@ export default function PdfTool({ params }: EngineProps) {
                     <button type="button" class={btn} aria-label="Remove" onClick={() => { URL.revokeObjectURL(im.url); setImgs((l) => l.filter((_, k) => k !== i)); }}>✕</button>
                   </div>
                 </li>
-              ))}
+              ); })}
             </ol>
             <div class="flex flex-wrap items-end gap-3">
               <Field label="Page size">
@@ -222,16 +226,16 @@ export default function PdfTool({ params }: EngineProps) {
         {pdfs.length > 0 && (
           <>
             <ol class="grid gap-1">
-              {pdfs.map((f, i) => (
-                <li key={`${f.name}-${i}`} class="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-sm">
-                  <span class="truncate">{i + 1}. {f.name} <span class="text-zinc-500">· {formatBytes(f.size)}</span></span>
+              {pdfs.map((f, i) => { const d = dragPdf(i); return (
+                <li key={`${f.name}-${i}`} {...d} class={`${d.class} flex items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 text-sm`}>
+                  <span class="truncate"><span aria-hidden="true" class="text-zinc-400 mr-1">⠿</span>{i + 1}. {f.name} <span class="text-zinc-500">· {formatBytes(f.size)}</span></span>
                   <span class="flex gap-1">
                     <button type="button" class={btn} aria-label="Move up" onClick={() => setPdfs((l) => move(l, i, -1))}>↑</button>
                     <button type="button" class={btn} aria-label="Move down" onClick={() => setPdfs((l) => move(l, i, 1))}>↓</button>
                     <button type="button" class={btn} aria-label="Remove" onClick={() => setPdfs((l) => l.filter((_, k) => k !== i))}>✕</button>
                   </span>
                 </li>
-              ))}
+              ); })}
             </ol>
             <div class="flex gap-2">
               <button type="button" class={btnPrimary} disabled={busy} onClick={run}>{busy ? 'Merging…' : `Merge ${pdfs.length} PDFs`}</button>
@@ -407,6 +411,7 @@ export default function PdfTool({ params }: EngineProps) {
               selected={op === 'organize' ? undefined : selected}
               onPick={op === 'organize' ? undefined : toggle}
               rotation={op === 'rotate' ? (p) => (selected.has(p) ? angle : 0) : undefined}
+              drag={op === 'organize' ? dragPage : undefined}
               footer={op === 'organize' ? (p, pos) => (
                 <span class="flex items-center justify-center gap-1">
                   <button type="button" class="px-1 hover:text-kiwi-700" aria-label={`Move page ${p + 1} earlier`} onClick={() => setOrder((o) => move(o, pos, -1))}>←</button>

@@ -1,7 +1,7 @@
 import { img, LOCAL } from './helpers';
 import type { ToolDef } from '../types';
 
-type In = 'png' | 'jpg' | 'webp' | 'gif' | 'bmp' | 'svg' | 'avif';
+type In = 'png' | 'jpg' | 'webp' | 'gif' | 'bmp' | 'svg' | 'avif' | 'heic';
 type Out = 'png' | 'jpg' | 'webp' | 'bmp' | 'ico';
 
 const FMT: Record<In | Out, { label: string; accepts: string[]; have: string; want: string }> = {
@@ -38,6 +38,11 @@ const FMT: Record<In | Out, { label: string; accepts: string[]; have: string; wa
   avif: {
     label: 'AVIF', accepts: ['.avif', 'image/avif'],
     have: 'AVIF is a newer, highly efficient image format based on the AV1 video codec. It is excellent for the web, but many editors, messaging apps and older systems still cannot open it.',
+    want: '',
+  },
+  heic: {
+    label: 'HEIC', accepts: ['.heic', '.heif', 'image/heic', 'image/heif'],
+    have: 'HEIC (also called HEIF) is the format iPhones and iPads use for photos since iOS 11. It keeps photos small, but Windows, many websites, upload forms and older Android phones cannot open it. KiwiFace decodes HEIC with the open-source libheif library running inside your browser, so it works in Chrome, Edge and Firefox as well as Safari.',
     want: '',
   },
   ico: {
@@ -87,4 +92,8 @@ ${LOCAL}`,
 const INPUTS: In[] = ['png', 'jpg', 'webp', 'gif', 'bmp', 'svg', 'avif'];
 const OUTPUTS: Out[] = ['png', 'jpg', 'webp', 'bmp', 'ico'];
 
-export const convertTools: ToolDef[] = INPUTS.flatMap((a) => OUTPUTS.filter((b) => b !== a).map((b) => convertTool(a, b)));
+export const convertTools: ToolDef[] = [
+  ...INPUTS.flatMap((a) => OUTPUTS.filter((b) => b !== a).map((b) => convertTool(a, b))),
+  // iPhone photos: only the useful targets.
+  ...(['jpg', 'png', 'webp'] as Out[]).map((b) => convertTool('heic', b)),
+];

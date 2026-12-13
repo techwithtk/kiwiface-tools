@@ -65,3 +65,41 @@ export function formatFromMime(mime: string): ImageFormat | null {
   if (m === 'image/x-icon' || m === 'image/vnd.microsoft.icon') return 'ico';
   return null;
 }
+
+export type Fit = 'contain' | 'cover' | 'pad' | 'stretch';
+
+/**
+ * How to put a sw × sh picture into an exact bw × bh box.
+ * Returns the canvas size, the part of the source to use, and where to draw it.
+ * contain shrinks the canvas to the picture's shape; pad keeps the box and leaves bars; cover crops the centre.
+ */
+export function fitBox(sw: number, sh: number, bw: number, bh: number, fit: Fit) {
+  const r = (n: number) => Math.max(1, Math.round(n));
+  if (fit === 'stretch') return { canvas: { width: r(bw), height: r(bh) }, src: { x: 0, y: 0, width: sw, height: sh }, dst: { x: 0, y: 0, width: r(bw), height: r(bh) } };
+  if (fit === 'cover') {
+    const s = Math.max(bw / sw, bh / sh), cw = bw / s, ch = bh / s;
+    return { canvas: { width: r(bw), height: r(bh) }, src: { x: (sw - cw) / 2, y: (sh - ch) / 2, width: cw, height: ch }, dst: { x: 0, y: 0, width: r(bw), height: r(bh) } };
+  }
+  const s = Math.min(bw / sw, bh / sh), w = r(sw * s), h = r(sh * s);
+  if (fit === 'contain') return { canvas: { width: w, height: h }, src: { x: 0, y: 0, width: sw, height: sh }, dst: { x: 0, y: 0, width: w, height: h } };
+  return { canvas: { width: r(bw), height: r(bh) }, src: { x: 0, y: 0, width: sw, height: sh }, dst: { x: Math.round((bw - w) / 2), y: Math.round((bh - h) / 2), width: w, height: h } };
+}
+
+export const SIZE_PRESETS: [string, string, number, number][] = [
+  ['ig-square', 'Instagram post 1080×1080', 1080, 1080],
+  ['ig-portrait', 'Instagram portrait 1080×1350', 1080, 1350],
+  ['story', 'Story, Reels, TikTok 1080×1920', 1080, 1920],
+  ['yt-thumb', 'YouTube thumbnail 1280×720', 1280, 720],
+  ['yt-banner', 'YouTube banner 2560×1440', 2560, 1440],
+  ['fb-cover', 'Facebook cover 851×315', 851, 315],
+  ['fb-post', 'Facebook / link image 1200×630', 1200, 630],
+  ['x-post', 'X (Twitter) post 1600×900', 1600, 900],
+  ['x-header', 'X (Twitter) header 1500×500', 1500, 500],
+  ['li-banner', 'LinkedIn banner 1584×396', 1584, 396],
+  ['pin', 'Pinterest pin 1000×1500', 1000, 1500],
+  ['avatar', 'Profile picture 400×400', 400, 400],
+  ['wa-dp', 'WhatsApp DP 500×500', 500, 500],
+  ['hd', 'Full HD 1920×1080', 1920, 1080],
+  ['4k', '4K 3840×2160', 3840, 2160],
+  ['a4', 'A4 print at 300 dpi 2480×3508', 2480, 3508],
+];

@@ -10,13 +10,15 @@ import { renderPage } from './render';
 const THUMB_LIMIT = 300;
 
 /** Lazily rendered page thumbnails. `order` lists zero-based page indices to show. */
-export function Thumbs({ doc, order, selected, onPick, rotation, footer }: {
+export function Thumbs({ doc, order, selected, onPick, rotation, footer, drag }: {
   doc: PDFDocumentProxy | null;
   order: number[];
   selected?: Set<number>;
   onPick?: (page: number) => void;
   rotation?: (page: number) => number;
   footer?: (page: number, pos: number) => ComponentChildren;
+  /** Drag-to-reorder props for the thumbnail at a position. */
+  drag?: (pos: number) => { class: string } & Record<string, unknown>;
 }) {
   const [urls, setUrls] = useState<Record<number, string>>({});
   useEffect(() => {
@@ -40,8 +42,9 @@ export function Thumbs({ doc, order, selected, onPick, rotation, footer }: {
     <div class="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
       {order.map((p, pos) => {
         const on = selected?.has(p);
+        const d = drag?.(pos);
         return (
-          <figure key={`${p}-${pos}`} class={`rounded-lg border-2 p-1.5 text-center ${on ? 'border-kiwi-600 bg-kiwi-50 dark:bg-kiwi-900' : 'border-zinc-200 dark:border-zinc-800'}`}>
+          <figure key={`${p}-${pos}`} {...d} class={`${d?.class ?? ''} rounded-lg border-2 p-1.5 text-center ${on ? 'border-kiwi-600 bg-kiwi-50 dark:bg-kiwi-900' : 'border-zinc-200 dark:border-zinc-800'}`}>
             <button type="button" class="block w-full cursor-pointer disabled:cursor-default" disabled={!onPick} onClick={() => onPick?.(p)} aria-pressed={onPick ? !!on : undefined} aria-label={`Page ${p + 1}`}>
               <div class="grid h-32 place-items-center overflow-hidden">
                 {urls[p]

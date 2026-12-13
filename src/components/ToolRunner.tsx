@@ -40,6 +40,19 @@ export default function ToolRunner({ engine, params, slug, title = 'KiwiFace', a
   const [Comp, setComp] = useState<ComponentType<EngineProps> | null>(null);
   const [err, setErr] = useState('');
 
+  // Ctrl+Enter (Cmd+Enter on Mac) presses the tool's main action button.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+      const root = document.querySelector(`[data-tool-root="${CSS.escape(slug)}"]`);
+      const go = [...(root?.querySelectorAll<HTMLButtonElement>('button.bg-kiwi-600') ?? [])]
+        .find((b) => !b.disabled && b.offsetParent !== null && !/^(download|copy)/i.test(b.textContent?.trim() ?? ''));
+      if (go) { e.preventDefault(); go.click(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [slug]);
+
   useEffect(() => {
     addRecent(slug);
     watchDownloads(slug);

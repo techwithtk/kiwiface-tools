@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { EngineProps } from '../types';
 import FilePicker from './FilePicker';
 import { loadImage, renderImage, saveBlob, type LoadedImage } from './render';
-import { filterCss, fitSize, formatBytes, formatFromMime, outputName, type FilterName, type ImageFormat } from './plan';
+import { filterCss, fitSize, formatBytes, formatFromMime, outputName, SIZE_PRESETS, type Fit, type FilterName, type ImageFormat } from './plan';
+import Compare from './Compare';
 import { btn, btnPrimary, ErrorNote, input, Label } from '../../components/ui';
 
 type Control = 'quality' | 'resize' | 'crop' | 'rotate' | 'flip' | 'filter' | 'format';
@@ -27,7 +28,10 @@ export default function ImageTool({ params, accepts }: EngineProps) {
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const [percent, setPercent] = useState(0);
-  const [keepAspect, setKeepAspect] = useState(true);
+  const [fit, setFit] = useState<Fit>((params.fit as Fit) ?? 'contain');
+  const [preset, setPreset] = useState('');
+  const [padColor, setPadColor] = useState('#ffffff');
+  const keepAspect = fit !== 'stretch';
   const [rotate, setRotate] = useState(Number(params.rotate ?? 90));
   const [flipX, setFlipX] = useState(params.flip !== 'vertical');
   const [flipY, setFlipY] = useState(params.flip === 'vertical');
@@ -63,7 +67,9 @@ export default function ImageTool({ params, accepts }: EngineProps) {
         const fmt = targetFormat(it);
         const base = has('crop') ? { width: crop.width, height: crop.height } : { width: it.img.width, height: it.img.height };
         const size = has('resize') ? fitSize(base.width, base.height, { width, height, percent, keepAspect }) : base;
+        const exact = has('resize') && !percent && width > 0 && height > 0 && fit !== 'contain';
         const blob = await renderImage(it.img, {
+          box: exact ? { width, height, fit: fit as Exclude<Fit, 'contain'>, background: padColor } : undefined,
           format: fmt,
           quality: quality / 100,
           width: size.width,
@@ -98,15 +104,15 @@ export default function ImageTool({ params, accepts }: EngineProps) {
       {err && <ErrorNote>{err}</ErrorNote>}
 
       {first && (
-        <div class="grid gap-4 md:grid-cols-[1fr_280px]">
-          <div class="grid gap-2 content-start">
+        <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
+          <div class="grid gap-2 content-start min-w-0">
             <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[conic-gradient(#eee_25%,#fff_0_50%,#eee_0_75%,#fff_0)] bg-[length:16px_16px] grid place-items-center p-2 min-h-48">
               <img src={first.preview} alt="Preview" class="max-h-80 max-w-full transition" style={previewStyle} />
             </div>
             <p class="text-xs text-zinc-500">{items.length} image{items.length > 1 ? 's' : ''} · first is {first.img.width}×{first.img.height}px, {formatBytes(first.file.size)}</p>
           </div>
 
-          <div class="grid gap-3 content-start">
+          <div class="grid gap-3 content-start min-w-0 [&_select]:w-full [&_input[type=number]]:w-full [&_input[type=number]]:min-w-0 [&_input[type=range]]:w-full">
             {has('format') && (
               <label class="grid gap-1"><Label>Save as</Label>
                 <select class={input} value={format} onChange={(e) => setFormat((e.target as HTMLSelectElement).value as ImageFormat | 'keep')}>
@@ -120,12 +126,30 @@ export default function ImageTool({ params, accepts }: EngineProps) {
                 <span class="text-xs text-zinc-500">Affects JPG and WebP. PNG is always lossless.</span></label>
             )}
             {has('resize') && (<>
-              <div class="flex gap-2">
-                <label class="grid gap-1 w-1/2"><Label>Width</Label><input type="number" class={input} value={width || ''} placeholder="auto" onInput={num(setWidth)} /></label>
-                <label class="grid gap-1 w-1/2"><Label>Height</Label><input type="number" class={input} value={height || ''} placeholder="auto" onInput={num(setHeight)} /></label>
+              <label class="grid gap-1"><Label>Size preset</Label>
+                <select class={input} value={preset} onChange={(e) => {
+                  const id = (e.target as HTMLSelectElement).value; setPreset(id);
+                  const p = SIZE_PRESETS.find((x) => x[0] === id);
+                  if (p) { setWidth(p[2]); setHeight(p[3]); setPercent(0); if (fit === 'contain') setFit('cover'); }
+                }}>
+                  <option value="">Custom size</option>
+                  {SIZE_PRESETS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                </select></label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="grid gap-1 min-w-0"><Label>Width</Label><input type="number" class={input} value={width || ''} placeholder="auto" onInput={(e) => { setPreset(''); num(setWidth)(e); }} /></label>
+                <label class="grid gap-1 min-w-0"><Label>Height</Label><input type="number" class={input} value={height || ''} placeholder="auto" onInput={(e) => { setPreset(''); num(setHeight)(e); }} /></label>
               </div>
               <label class="grid gap-1"><Label>Or scale (%)</Label><input type="number" class={input} value={percent || ''} placeholder="e.g. 50" onInput={num(setPercent)} /></label>
-              <label class="flex items-center gap-2 text-sm"><input type="checkbox" checked={keepAspect} onChange={(e) => setKeepAspect((e.target as HTMLInputElement).checked)} />Keep aspect ratio</label>
+              <label class="grid gap-1"><Label>When the shape differs</Label>
+                <select class={input} value={fit} onChange={(e) => setFit((e.target as HTMLSelectElement).value as Fit)}>
+                  <option value="contain">Fit inside, keep shape</option>
+                  <option value="cover">Fill exactly, crop the edges</option>
+                  <option value="pad">Fit exactly, add bars</option>
+                  <option value="stretch">Stretch to the exact size</option>
+                </select>
+                {fit === 'pad' && <span class="flex items-center gap-2 text-sm">Bar colour <input type="color" value={padColor} onInput={(e) => setPadColor((e.target as HTMLInputElement).value)} />
+                  <button type="button" class={btn} onClick={() => setPadColor('transparent')}>Transparent</button></span>}
+              </label>
             </>)}
             {has('crop') && (
               <div class="grid grid-cols-2 gap-2">
@@ -154,6 +178,9 @@ export default function ImageTool({ params, accepts }: EngineProps) {
         </div>
       )}
 
+      {results.length > 0 && first && results[0] && (
+        <Compare before={first.preview} after={results[0].url} />
+      )}
       {results.length > 0 && (
         <div class="grid gap-2">
           <div class="flex items-center justify-between"><Label>Results</Label>

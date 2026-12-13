@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EngineProps } from '../types';
 import FilePicker from '../image/FilePicker';
+import { useDragSort } from '../../lib/dragsort';
 import { saveBlob } from '../image/render';
 import { zip } from '../pdf/files';
 import { btn, btnPrimary, ErrorNote, input, Label } from '../../components/ui';
@@ -24,6 +25,7 @@ const baseName = (n: string) => n.replace(/\.[^.]+$/, '') || 'audio';
 export default function AudioTool({ params }: EngineProps) {
   const op = params.op as AudioOp;
   const [files, setFiles] = useState<File[]>([]);
+  const dragFile = useDragSort(setFiles);
   const [src, setSrc] = useState('');
   const [dur, setDur] = useState(0);
   const [err, setErr] = useState('');
@@ -135,13 +137,13 @@ export default function AudioTool({ params }: EngineProps) {
 
       {op === 'join' && files.length > 0 && (
         <ol class="grid gap-1 text-sm">
-          {files.map((f, i) => (
-            <li key={f.name + i} class="flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-1.5">
+          {files.map((f, i) => { const dg = dragFile(i); return (
+            <li key={f.name + i} {...dg} class={`${dg.class} flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-1.5`}>
               <span class="w-6 text-zinc-500">{i + 1}.</span><span class="flex-1 truncate">{f.name}</span>
               <button type="button" class={btn} disabled={i === 0} onClick={() => setFiles((l) => { const c = [...l]; [c[i - 1], c[i]] = [c[i], c[i - 1]]; return c; })} aria-label="Move up">↑</button>
               <button type="button" class={btn} onClick={() => setFiles((l) => l.filter((_, k) => k !== i))} aria-label="Remove">✕</button>
             </li>
-          ))}
+          ); })}
         </ol>
       )}
 

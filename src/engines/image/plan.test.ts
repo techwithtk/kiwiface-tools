@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fitSize, rotatedSize, clampCrop, filterCss, outputName, formatBytes, formatFromMime } from './plan';
+import { fitSize, rotatedSize, clampCrop, filterCss, outputName, formatBytes, formatFromMime, fitBox } from './plan';
 
 describe('image plan', () => {
   it('fits sizes keeping aspect ratio', () => {
@@ -27,5 +27,20 @@ describe('image plan', () => {
     expect(formatBytes(2048)).toBe('2.0 KB');
     expect(formatFromMime('image/jpeg')).toBe('jpeg');
     expect(formatFromMime('image/gif')).toBeNull();
+  });
+});
+
+describe('fitBox', () => {
+  it('crops the centre for cover', () => {
+    const f = fitBox(2000, 1000, 1000, 1000, 'cover');
+    expect(f.canvas).toEqual({ width: 1000, height: 1000 });
+    expect(f.src).toEqual({ x: 500, y: 0, width: 1000, height: 1000 });
+  });
+  it('adds bars for pad and shrinks for contain', () => {
+    const p = fitBox(2000, 1000, 1000, 1000, 'pad');
+    expect(p.canvas).toEqual({ width: 1000, height: 1000 });
+    expect(p.dst).toEqual({ x: 0, y: 250, width: 1000, height: 500 });
+    expect(fitBox(2000, 1000, 1000, 1000, 'contain').canvas).toEqual({ width: 1000, height: 500 });
+    expect(fitBox(2000, 1000, 300, 700, 'stretch').dst).toEqual({ x: 0, y: 0, width: 300, height: 700 });
   });
 });

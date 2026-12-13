@@ -46,7 +46,7 @@ export function matchesAccept(accept: string | undefined, file: { name: string; 
   if (!accept) return true;
   const ext = fileExt(file.name), mime = file.type.toLowerCase();
   return accept.split(',').map((a) => a.trim().toLowerCase()).filter(Boolean).some((a) =>
-    a.startsWith('.') ? a === ext : a.endsWith('/*') ? mime.startsWith(a.slice(0, -1)) : a === mime);
+    a.startsWith('.') ? a === ext : a.endsWith('/*') ? mime.startsWith(a.slice(0, -1)) : a.endsWith('/') ? mime.startsWith(a) : a === mime);
 }
 
 // ---------- Running totals shown to the user ----------

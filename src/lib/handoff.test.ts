@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { matchesAccept, formatBytes } from './handoff';
+import { withHeic } from './heic';
 
 describe('handoff', () => {
   it('matches accept strings by extension, wildcard and exact mime', () => {
@@ -15,4 +16,11 @@ describe('handoff', () => {
     expect(formatBytes(1536)).toBe('1.5 KB');
     expect(formatBytes(25 * 1024 * 1024)).toBe('25 MB');
   });
+});
+
+it('matches registry-style accept prefixes and adds HEIC', () => {
+  expect(matchesAccept('image/', { name: 'a.png', type: 'image/png' })).toBe(true);
+  expect(matchesAccept('video/,.mkv', { name: 'a.png', type: 'image/png' })).toBe(false);
+  expect(withHeic('image/')).toBe('image/*,.heic,.heif,image/heic,image/heif');
+  expect(withHeic('.pdf')).toBe('.pdf');
 });

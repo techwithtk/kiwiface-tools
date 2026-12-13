@@ -1,6 +1,6 @@
 import { buildIco } from './ico';
 import { encodeBmp } from './bmp';
-import { clampCrop, MIME, rotatedSize, type Crop, type ImageFormat } from './plan';
+import { clampCrop, fitBox, MIME, rotatedSize, type Crop, type Fit, type ImageFormat } from './plan';
 
 export interface RenderOptions {
   format: ImageFormat;
@@ -13,6 +13,8 @@ export interface RenderOptions {
   filter?: string;
   crop?: Crop;
   icoSize?: number;
+  /** Exact output box for fill-and-crop, bars or stretch (fit inside uses width/height). */
+  box?: { width: number; height: number; fit: Exclude<Fit, 'contain'>; background?: string };
 }
 
 export interface LoadedImage { el: HTMLImageElement; width: number; height: number }
@@ -41,6 +43,22 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Prom
 
 export async function renderImage(img: LoadedImage, o: RenderOptions): Promise<Blob> {
   const c = o.crop ? clampCrop(o.crop, img.width, img.height) : { x: 0, y: 0, width: img.width, height: img.height };
+  if (o.box && o.format !== 'ico') {
+    const f = fitBox(c.width, c.height, o.box.width, o.box.height, o.box.fit);
+    const canvas = Object.assign(document.createElement('canvas'), f.canvas);
+    const g = canvas.getContext('2d');
+    if (!g) throw new Error('Your browser does not support canvas drawing.');
+    const solid = o.format === 'jpeg' || o.format === 'bmp';
+    // Bars use the chosen colour; transparent bars only where the format can store transparency.
+    const bg = o.box.fit === 'pad' ? (o.box.background ?? '#ffffff') : 'transparent';
+    const fill = bg === 'transparent' ? (solid ? '#ffffff' : '') : bg;
+    if (fill) { g.fillStyle = fill; g.fillRect(0, 0, canvas.width, canvas.height); }
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.filter = o.filter || 'none';
+    g.drawImage(img.el, c.x + f.src.x, c.y + f.src.y, f.src.width, f.src.height, f.dst.x, f.dst.y, f.dst.width, f.dst.height);
+    return encode(canvas, g, o);
+  }
   let tw = Math.round(o.width ?? c.width);
   let th = Math.round(o.height ?? c.height);
   const rot = o.rotate ?? 0;
@@ -70,7 +88,11 @@ export async function renderImage(img: LoadedImage, o: RenderOptions): Promise<B
   ctx.rotate((rot * Math.PI) / 180);
   ctx.scale(o.flipX ? -1 : 1, o.flipY ? -1 : 1);
   ctx.drawImage(img.el, c.x, c.y, c.width, c.height, -tw / 2, -th / 2, tw, th);
+  return encode(canvas, ctx, o);
+}
 
+async function encode(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, o: RenderOptions): Promise<Blob> {
+  const cw = canvas.width, ch = canvas.height;
   if (o.format === 'bmp') {
     const data = ctx.getImageData(0, 0, cw, ch).data;
     return new Blob([encodeBmp(data, cw, ch)], { type: MIME.bmp });
