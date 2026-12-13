@@ -32,6 +32,7 @@ const loaders: Record<EngineId, Loader> = {
   'ai-image': () => import('../engines/ai/Ui'),
   photo: () => import('../engines/photo/Ui'),
   creator: () => import('../engines/creator/Ui'),
+  studio: () => import('../engines/studio/Ui'),
 };
 
 interface Props { engine: EngineId; params: Record<string, unknown>; slug: string; title?: string; accepts?: string[] }

@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { EngineProps } from '../types';
 import FilePicker from './FilePicker';
-import { loadImage, renderImage, saveBlob, type LoadedImage } from './render';
+import { loadImage, renderImage, renderToSize, saveBlob, type LoadedImage } from './render';
 import { filterCss, fitSize, formatBytes, formatFromMime, outputName, SIZE_PRESETS, type Fit, type FilterName, type ImageFormat } from './plan';
 import Compare from './Compare';
 import { btn, btnPrimary, ErrorNote, input, Label } from '../../components/ui';
 
-type Control = 'quality' | 'resize' | 'crop' | 'rotate' | 'flip' | 'filter' | 'format';
+type Control = 'quality' | 'resize' | 'crop' | 'rotate' | 'flip' | 'filter' | 'format' | 'target';
 
 interface Item { file: File; img: LoadedImage; preview: string }
-interface Result { name: string; blob: Blob; url: string; before: number }
+interface Result { name: string; blob: Blob; url: string; before: number; note?: string }
 
 const FORMATS: ImageFormat[] = ['jpeg', 'png', 'webp', 'bmp', 'ico'];
 const BIG = 100 * 1024 * 1024;
@@ -25,8 +25,9 @@ export default function ImageTool({ params, accepts }: EngineProps) {
   const [busy, setBusy] = useState(false);
   const [format, setFormat] = useState<ImageFormat | 'keep'>((params.output as ImageFormat | 'keep') ?? 'keep');
   const [quality, setQuality] = useState(Number(params.quality ?? 80));
-  const [width, setWidth] = useState(0);
-  const [height, setHeight] = useState(0);
+  const [width, setWidth] = useState(Number(params.width ?? 0));
+  const [height, setHeight] = useState(Number(params.height ?? 0));
+  const [targetKB, setTargetKB] = useState(Number(params.targetKB ?? 100));
   const [percent, setPercent] = useState(0);
   const [fit, setFit] = useState<Fit>((params.fit as Fit) ?? 'contain');
   const [preset, setPreset] = useState('');
@@ -68,6 +69,12 @@ export default function ImageTool({ params, accepts }: EngineProps) {
         const base = has('crop') ? { width: crop.width, height: crop.height } : { width: it.img.width, height: it.img.height };
         const size = has('resize') ? fitSize(base.width, base.height, { width, height, percent, keepAspect }) : base;
         const exact = has('resize') && !percent && width > 0 && height > 0 && fit !== 'contain';
+        if (has('target')) {
+          const tf: ImageFormat = fmt === 'webp' ? 'webp' : 'jpeg';
+          const r = await renderToSize(it.img, { format: tf, width: size.width, height: size.height, crop: has('crop') ? crop : undefined }, targetKB * 1000);
+          out.push({ name: outputName(it.file.name, tf, `-${targetKB}kb`), blob: r.blob, url: URL.createObjectURL(r.blob), before: it.file.size, note: `${r.width}×${r.height}px at ${Math.round(r.quality * 100)}% quality` });
+          continue;
+        }
         const blob = await renderImage(it.img, {
           box: exact ? { width, height, fit: fit as Exclude<Fit, 'contain'>, background: padColor } : undefined,
           format: fmt,
@@ -120,7 +127,12 @@ export default function ImageTool({ params, accepts }: EngineProps) {
                   {FORMATS.map((f) => <option key={f} value={f}>{f === 'jpeg' ? 'JPG' : f.toUpperCase()}</option>)}
                 </select></label>
             )}
-            {has('quality') && (
+            {has('target') && (
+              <label class="grid gap-1"><Label>Target size</Label>
+                <span class="flex items-center gap-2"><input type="number" min={5} class={input} value={targetKB || ''} onInput={num(setTargetKB)} /> KB</span>
+                <span class="text-xs text-zinc-500">Saves the best-looking JPG under this size. Large photos are made smaller only if needed.</span></label>
+            )}
+            {has('quality') && !has('target') && (
               <label class="grid gap-1"><Label>Quality: {quality}%</Label>
                 <input type="range" min={10} max={100} value={quality} onInput={num(setQuality)} />
                 <span class="text-xs text-zinc-500">Affects JPG and WebP. PNG is always lossless.</span></label>
@@ -189,7 +201,7 @@ export default function ImageTool({ params, accepts }: EngineProps) {
             {results.map((r) => (
               <li key={r.url} class="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 dark:border-zinc-800 p-2">
                 <img src={r.url} alt="" class="h-12 w-12 object-contain" />
-                <span class="text-sm grow">{r.name}<br /><span class="text-xs text-zinc-500">{formatBytes(r.before)} → {formatBytes(r.blob.size)}{r.blob.size < r.before ? ` (${Math.round((1 - r.blob.size / r.before) * 100)}% smaller)` : ''}</span></span>
+                <span class="text-sm grow">{r.name}<br /><span class="text-xs text-zinc-500">{formatBytes(r.before)} → {formatBytes(r.blob.size)}{r.blob.size < r.before ? ` (${Math.round((1 - r.blob.size / r.before) * 100)}% smaller)` : ''}{r.note ? ` · ${r.note}` : ''}</span></span>
                 <a class={btnPrimary} href={r.url} download={r.name}>Download</a>
               </li>
             ))}

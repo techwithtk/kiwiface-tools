@@ -47,3 +47,18 @@ describe('video plan', () => {
     expect(validateTrim(NaN, 5, 20)).toMatch(/1:05/);
   });
 });
+
+import { targetPlan } from './plan';
+describe('targetPlan', () => {
+  it('fits a 60 s clip into 10 MB at a low height', () => {
+    const p = targetPlan(10, 60, 1080);
+    expect(((p.video + p.audio) * 60) / 8 / 1e6).toBeLessThanOrEqual(10);
+    expect(p.height).toBe(480);
+  });
+  it('keeps the source height when the budget is large', () => {
+    expect(targetPlan(100, 10, 720).height).toBe(720);
+  });
+  it('never goes below a usable floor', () => {
+    expect(targetPlan(1, 600, 1080).video).toBe(80_000);
+  });
+});

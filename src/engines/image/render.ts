@@ -1,6 +1,6 @@
 import { buildIco } from './ico';
 import { encodeBmp } from './bmp';
-import { clampCrop, fitBox, MIME, rotatedSize, type Crop, type Fit, type ImageFormat } from './plan';
+import { clampCrop, fitBox, nextQuality, shrinkFactor, MIME, rotatedSize, type Crop, type Fit, type ImageFormat } from './plan';
 
 export interface RenderOptions {
   format: ImageFormat;
@@ -113,4 +113,31 @@ export function saveBlob(blob: Blob, name: string) {
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/**
+ * Renders a JPG or WebP no larger than maxBytes: highest quality that fits, shrinking the
+ * picture only when even low quality is too big. Returns the blob and the settings used.
+ */
+export async function renderToSize(img: LoadedImage, o: RenderOptions, maxBytes: number): Promise<{ blob: Blob; quality: number; width: number; height: number }> {
+  let w = o.width ?? img.width, h = o.height ?? img.height;
+  for (let round = 0; round < 6; round++) {
+    const at = (q: number) => renderImage(img, { ...o, width: w, height: h, quality: q });
+    const low = await at(0.3);
+    if (low.size > maxBytes) {
+      const f = shrinkFactor(low.size, maxBytes);
+      w = Math.max(16, Math.round(w * f)); h = Math.max(16, Math.round(h * f));
+      continue;
+    }
+    let best = { blob: low, quality: 0.3 }, lo = 0.3, hi = 0.95;
+    const top = await at(hi);
+    if (top.size <= maxBytes) return { blob: top, quality: hi, width: w, height: h };
+    for (let i = 0; i < 6; i++) {
+      const q = nextQuality(lo, hi);
+      const b = await at(q);
+      if (b.size <= maxBytes) { best = { blob: b, quality: q }; lo = q; } else hi = q;
+    }
+    return { ...best, width: w, height: h };
+  }
+  throw new Error('Could not get the picture that small. Try a larger target size.');
 }

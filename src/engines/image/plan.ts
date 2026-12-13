@@ -103,3 +103,16 @@ export const SIZE_PRESETS: [string, string, number, number][] = [
   ['4k', '4K 3840×2160', 3840, 2160],
   ['a4', 'A4 print at 300 dpi 2480×3508', 2480, 3508],
 ];
+
+/**
+ * Search plan for hitting a file-size target: binary search on quality between lo and hi,
+ * keeping the best (highest quality) result that fits. Returns the qualities to try in order.
+ */
+export function nextQuality(lo: number, hi: number): number {
+  return Math.round(((lo + hi) / 2) * 1000) / 1000;
+}
+
+/** How much to shrink each side when even the lowest quality is too big. */
+export function shrinkFactor(bytes: number, target: number): number {
+  return Math.max(0.3, Math.min(0.95, Math.sqrt(target / bytes) * 0.95));
+}

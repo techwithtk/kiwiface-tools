@@ -1,4 +1,5 @@
 import { moreCalcTools } from './more';
+import { extraCalcTools } from './extra';
 import type { ToolDef } from '../types';
 
 type Def = Omit<ToolDef, 'category' | 'engine' | 'params'> & { calc: string };
@@ -469,4 +470,5 @@ Shifts that cross midnight work automatically. If the end time is earlier than t
     ],
   }),
   ...moreCalcTools,
+  ...extraCalcTools,
 ];

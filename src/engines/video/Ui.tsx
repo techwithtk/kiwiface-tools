@@ -7,7 +7,7 @@ import { zip } from '../pdf/files';
 import { btn, btnPrimary, ErrorNote, input, Label } from '../../components/ui';
 import {
   AUDIO_CONTAINERS, VIDEO_CONTAINERS, clampCrop, containerFromName, fitHeight, formatBytes, formatTime, frameTimes, outputName,
-  parseTime, validateTrim, type AudioContainer, type QualityLevel, type VideoContainer,
+  parseTime, targetPlan, validateTrim, type AudioContainer, type QualityLevel, type VideoContainer,
 } from './plan';
 import type { Job, VideoInfo } from './run';
 
@@ -38,6 +38,7 @@ export default function VideoTool({ params }: EngineProps) {
   const [to, setTo] = useState<string>(String(params.to ?? (op === 'audio' ? 'mp3' : 'mp4')));
   const [quality, setQuality] = useState<QualityLevel>((params.quality as QualityLevel) ?? 'low');
   const [height, setHeight] = useState(Number(params.height ?? (op === 'compress' ? 0 : 720)));
+  const [targetMB, setTargetMB] = useState<number>(Number(params.targetMB ?? 0));
   const [start, setStart] = useState('0');
   const [end, setEnd] = useState('');
   const [rotate, setRotate] = useState<Rotation>(Number(params.rotate ?? 90) as Rotation);
@@ -110,6 +111,23 @@ export default function VideoTool({ params }: EngineProps) {
         const keep = containerFromName(file.name) ?? 'mp4';
         const target = (op === 'convert' || op === 'audio' ? to : op === 'compress' ? 'mp4' : keep) as VideoContainer | AudioContainer;
         const v = info.video;
+        if (op === 'compress' && targetMB > 0) {
+          if (file.size <= targetMB * 1e6) throw new Error(`This video is already ${formatBytes(file.size)}, under ${targetMB} MB. No need to compress it.`);
+          let plan = targetPlan(targetMB, range ? range.end - range.start : info.duration, v?.height ?? 0);
+          let blob: Blob | null = null;
+          for (let round = 0; round < 3; round++) {
+            const sz = v ? fitHeight(v.width, v.height, height || plan.height) : undefined;
+            const jj = r.convert(file, { to: 'mp4', bitrate: { video: plan.video, audio: plan.audio }, ...(sz ? { width: sz.width, height: sz.height } : {}) }, setProgress);
+            job.current = jj;
+            blob = await jj.promise;
+            if (blob.size <= targetMB * 1e6) break;
+            const k = ((targetMB * 1e6) / blob.size) * 0.92;
+            plan = { ...plan, video: Math.max(60_000, Math.floor(plan.video * k)), height: plan.height > 360 && k < 0.7 ? 360 : plan.height };
+          }
+          setOut([{ name: outputName(file.name, 'mp4', `-${targetMB}mb`), blob: blob! }]);
+          if (blob!.size > targetMB * 1e6) setErr(`Got it down to ${formatBytes(blob!.size)}, still over ${targetMB} MB. Trim the video or choose a lower height and try again.`);
+          return;
+        }
         const size = op === 'resize' && v ? fitHeight(v.width, v.height, height) : op === 'compress' && v && height ? fitHeight(v.width, v.height, height) : undefined;
         const j = r.convert(file, {
           to: target,
@@ -184,7 +202,13 @@ export default function VideoTool({ params }: EngineProps) {
                   {AUDIO_CONTAINERS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                 </select></label>
             )}
-            {op === 'compress' && (<>
+            {op === 'compress' && targetMB > 0 && (
+              <label class="grid gap-1"><Label>Target size (MB)</Label>
+                <input class={input} type="number" min={1} step={1} value={targetMB} onInput={(e) => setTargetMB(Math.max(1, Number((e.target as HTMLInputElement).value) || 1))} />
+                <span class="text-xs text-zinc-500">Bitrate and height are chosen so the MP4 fits. Short clips look best.</span></label>
+            )}
+            {op === 'compress' && targetMB > 0 && <HeightSelect value={height} onChange={setHeight} max={v?.height} allowKeep />}
+            {op === 'compress' && !targetMB && (<>
               <div class="grid gap-1"><Label>Size or quality</Label>
                 <div class="grid grid-cols-2 gap-2">{QUALITIES.map((q) => <button key={q.id} type="button" class={quality === q.id ? btnPrimary : btn} onClick={() => setQuality(q.id)}>{q.label}</button>)}</div></div>
               <HeightSelect value={height} onChange={setHeight} max={v?.height} allowKeep />

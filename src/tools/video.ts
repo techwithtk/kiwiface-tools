@@ -319,3 +319,31 @@ ${LOCAL}`,
     ],
   },
 ];
+
+// Compress a video to fit a size limit.
+const MB_PAGES: { slug: string; title: string; mb: number; why: string; kw: string[] }[] = [
+  { slug: 'compress-video-for-discord', title: 'Compress Video for Discord (Under 10 MB)', mb: 10, why: 'Discord lets free accounts upload files up to 10 MB. Anything bigger fails, so clips from games, phones and screen recorders usually need shrinking first.', kw: ['compress video for discord', 'discord 10mb', 'discord video size limit', 'make video smaller for discord'] },
+  { slug: 'compress-video-for-whatsapp', title: 'Compress Video for WhatsApp', mb: 16, why: 'WhatsApp compresses videos itself and often makes them blurry, and very long or large videos may not send at all. Sending a video that is already under 16 MB keeps you in control of how it looks.', kw: ['compress video for whatsapp', 'whatsapp video size', 'whatsapp 16mb', 'send long video whatsapp'] },
+  { slug: 'compress-video-for-email', title: 'Compress Video for Email (Under 25 MB)', mb: 24, why: 'Gmail and Outlook allow about 25 MB per email, including the message itself, so a video has to be a bit smaller than that to attach.', kw: ['compress video for email', 'video too large to email', 'gmail 25mb video', 'outlook attachment size video'] },
+  { slug: 'compress-video-to-5mb', title: 'Compress Video to 5 MB', mb: 5, why: 'Some forms, chat apps and websites only take videos up to 5 MB.', kw: ['compress video to 5mb', 'reduce video to 5mb', 'video under 5mb'] },
+  { slug: 'compress-video-to-10mb', title: 'Compress Video to 10 MB', mb: 10, why: 'Ten megabytes is a common upload limit for chat apps, forms and support tickets.', kw: ['compress video to 10mb', 'reduce video size to 10mb', 'video under 10mb'] },
+  { slug: 'compress-video-to-25mb', title: 'Compress Video to 25 MB', mb: 25, why: 'Twenty-five megabytes is the usual limit for email attachments and many websites.', kw: ['compress video to 25mb', 'video under 25mb', 'reduce video size 25mb'] },
+  { slug: 'compress-video-to-50mb', title: 'Compress Video to 50 MB', mb: 50, why: 'Fifty megabytes is the limit on Discord Nitro Basic, many school portals and some messaging apps.', kw: ['compress video to 50mb', 'video under 50mb', 'reduce video to 50mb'] },
+  { slug: 'compress-video-to-100mb', title: 'Compress Video to 100 MB', mb: 100, why: 'One hundred megabytes is a common limit for job applications, course uploads and older upload forms.', kw: ['compress video to 100mb', 'video under 100mb', 'reduce video size 100mb'] },
+];
+videoTools.push(...MB_PAGES.map((p) => v({
+  slug: p.slug,
+  title: p.title,
+  params: { op: 'compress', targetMB: p.mb, action: `Compress to ${p.mb} MB` },
+  summary: `Shrink any video to under ${p.mb} MB as an MP4 that plays everywhere. Free, private, in your browser with no upload.`,
+  keywords: [...p.kw, 'video compressor', 'reduce video size'],
+  body: `${p.why} Drop your video and this tool makes an MP4 that fits under ${p.mb} MB.
+
+It works out the right bitrate from the length of your video and the size you need, and lowers the resolution when that will look better than squeezing too many pixels into too few bits. If the first try comes out a little too big, it tries again automatically with a lower bitrate. You can change the target to any number of megabytes and pick a height yourself.
+
+Long videos have to lose more quality to fit. For the sharpest result, trim the video to the part you need first with the Video Trimmer.`,
+  faq: [
+    { q: `Will the video always be under ${p.mb} MB?`, a: 'Almost always. If a very long video still does not fit after three tries, you are told the size reached, and trimming it will help.' },
+    { q: 'Why does my compressed video look soft?', a: 'A small size limit means fewer bits for each second. Shorter clips keep more detail at the same size.' },
+  ],
+})));

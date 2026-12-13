@@ -1,4 +1,5 @@
 import type { FaqItem, ToolDef } from './types';
+import { PHOTO_SPECS, mmToPx } from '../engines/photo/layout';
 
 // AI photo tools (background, faces, captions, enhance) and photo effects.
 const AI_LOCAL = 'Everything runs inside your browser. The AI model downloads once from Hugging Face and is stored in your browser, so later runs start quickly and even work offline. Your photo is never uploaded: there is no account, no credits, no daily limit and no watermark.';
@@ -271,3 +272,59 @@ It works best with a clear portrait or a pet photo on a simple background. Print
     ],
   }),
 ];
+
+// One passport photo page per country, all using the same maker with the country preselected.
+const COUNTRY: Record<string, [slug: string, label: string, extra: string]> = {
+  us: ['us-passport-photo', 'US Passport and Visa Photo (2×2 inch)', 'The US State Department asks for a 2×2 inch photo with the head between 1 and 1⅜ inches from chin to top of hair, a plain white or off-white background, and no glasses.'],
+  uk: ['uk-passport-photo', 'UK Passport Photo (35×45 mm)', 'For online UK applications you usually need a digital photo, and for paper forms two printed 35×45 mm photos on a plain cream or light grey background.'],
+  eu: ['schengen-visa-photo', 'Schengen Visa Photo (35×45 mm)', 'Schengen visa applications use the ICAO standard: 35×45 mm, face taking up 70 to 80 percent of the height, light plain background.'],
+  in: ['india-passport-photo', 'Indian Passport Photo (35×45 mm)', 'Passport Seva asks for a 35×45 mm photo with a white background, the full face visible, ears visible where possible, and no shadows.'],
+  'in-visa': ['india-visa-photo', 'India Visa Photo (2×2 inch)', 'The Indian e-Visa asks for a square photo with a plain white background and the face centred, from the top of the head to the chin.'],
+  pk: ['pakistan-passport-photo', 'Pakistan Passport Photo (35×45 mm)', 'Pakistani passports, NICOP and visas usually need a 35×45 mm photo on a white or light blue background, depending on the application.'],
+  ca: ['canada-passport-photo', 'Canada Passport Photo (50×70 mm)', 'Canadian passports use a larger 50×70 mm photo with the head 31 to 36 mm tall. Printed photos usually also need a photographer stamp on the back, so check the current rules.'],
+  au: ['australia-passport-photo', 'Australian Passport Photo (35×45 mm)', 'Australian passports need a 35×45 mm photo with the head 32 to 36 mm tall on a plain white or light grey background.'],
+  cn: ['china-visa-photo', 'China Visa Photo (33×48 mm)', 'Chinese visas use a 33×48 mm photo with a white or light background and the head 28 to 33 mm tall.'],
+  jp: ['japan-passport-photo', 'Japan Passport and Visa Photo (35×45 mm)', 'Japanese passports and visas use a 35×45 mm photo with a plain light background and the face 32 to 36 mm from chin to crown.'],
+  ae: ['uae-visa-photo', 'UAE Visa and Emirates ID Photo (40×60 mm)', 'UAE residence visas and Emirates ID applications commonly ask for a 40×60 mm photo with a white background.'],
+  sa: ['saudi-visa-photo', 'Saudi Arabia Visa Photo (40×60 mm)', 'Saudi visa and iqama applications commonly ask for a 40×60 mm photo with a white background and the face looking straight ahead.'],
+  de: ['germany-passport-photo', 'German Passport Photo (Biometric 35×45 mm)', 'German passports and ID cards need a biometric 35×45 mm photo. Since 2025 many offices take the photo digitally on site, so check with your Bürgeramt first.'],
+  fr: ['france-passport-photo', 'French Passport Photo (35×45 mm)', 'French passports and ID cards use a 35×45 mm photo with the face 32 to 36 mm tall on a plain light background.'],
+  it: ['italy-passport-photo', 'Italian Passport Photo (35×45 mm)', 'Italian passports use the standard 35×45 mm biometric photo on a white or light background.'],
+  nl: ['netherlands-passport-photo', 'Dutch Passport Photo (35×45 mm)', 'Dutch passports and ID cards use a 35×45 mm photo that follows the Rijksdienst photo matrix: plain light background, neutral expression, face centred.'],
+  ie: ['ireland-passport-photo', 'Irish Passport Photo (35×45 mm)', 'Irish passports use 35×45 mm photos with a plain white or light grey background. Online renewals take a digital photo.'],
+  nz: ['new-zealand-passport-photo', 'New Zealand Passport Photo (35×45 mm)', 'New Zealand passports use a 35×45 mm photo on a plain light background. Online applications take a digital photo.'],
+  za: ['south-africa-passport-photo', 'South African Passport Photo (35×45 mm)', 'South African passports and visas use a 35×45 mm photo with a white background.'],
+  ng: ['nigeria-passport-photo', 'Nigerian Passport Photo (35×45 mm)', 'Nigerian passport applications commonly ask for a 35×45 mm photo with a white background and both ears visible.'],
+  ph: ['philippines-passport-photo', 'Philippine Passport Photo (35×45 mm)', 'Philippine passport and visa applications commonly use a 35×45 mm photo with a white background.'],
+  sg: ['singapore-passport-photo', 'Singapore Passport Photo (35×45 mm)', 'Singapore passports and ICA applications use a 35×45 mm photo, 400×514 pixels for digital uploads, with a white background.'],
+  kr: ['korea-passport-photo', 'South Korea Passport Photo (35×45 mm)', 'Korean passports use a 35×45 mm photo with a white background and the head 32 to 36 mm tall.'],
+  lk: ['sri-lanka-passport-photo', 'Sri Lanka Passport Photo (35×45 mm)', 'Sri Lankan passport applications commonly use a 35×45 mm photo with a white or light background.'],
+  np: ['nepal-passport-photo', 'Nepal Passport Photo (35×45 mm)', 'Nepali passport applications commonly use a 35×45 mm photo with a white background.'],
+  ru: ['russia-passport-photo', 'Russian Passport and Visa Photo (35×45 mm)', 'Russian passports and visas use a 35×45 mm photo on a plain white or light background.'],
+  my: ['malaysia-passport-photo', 'Malaysia Passport Photo (35×50 mm)', 'Malaysian passports use a 35×50 mm photo with a white background. Some applications also ask for a blue background, so check the form.'],
+  bd: ['bangladesh-passport-photo', 'Bangladesh Passport Photo (45×55 mm)', 'Bangladeshi e-passport and MRP applications commonly use a 45×55 mm photo with a white or light background.'],
+  tr: ['turkey-passport-photo', 'Turkey Passport Photo (50×60 mm)', 'Turkish passports and ID cards use a biometric 50×60 mm photo with a white background.'],
+  vn: ['vietnam-passport-photo', 'Vietnam Passport and Visa Photo (40×60 mm)', 'Vietnamese passports use a 40×60 mm photo with a white background. The Vietnam e-visa takes a digital photo of the face.'],
+  id: ['indonesia-passport-photo', 'Indonesia Passport Photo (40×60 mm)', 'Indonesian passport applications commonly use a 40×60 mm photo with a white background.'],
+  br: ['brazil-passport-photo', 'Brazil Passport Photo (50×70 mm)', 'Brazilian passports use a 50×70 mm photo with a white background. Many Polícia Federal offices take the photo on site, so check before you go.'],
+};
+photoTools.push(...PHOTO_SPECS.filter((s) => COUNTRY[s.id]).map((s) => {
+  const [slug, title, extra] = COUNTRY[s.id];
+  const px = `${mmToPx(s.wMm)}×${mmToPx(s.hMm)}`;
+  return ai({
+    slug,
+    title,
+    params: { op: 'bg', mode: 'passport', spec: s.id },
+    summary: `Make a ${s.name} photo at home: AI white background, correct head size, ${px} px at 300 DPI and a 4×6 print sheet. Free.`,
+    keywords: [`${slug.replace(/-/g, ' ')}`, `${slug.replace(/-/g, ' ')} size`, `${s.wMm}x${s.hMm} photo`, 'passport photo maker', 'visa photo online'],
+    body: `${extra} This tool makes that photo from any front-facing picture you take at home.
+
+Stand facing a window or another soft light, keep a neutral face with your eyes open, and take the photo from about 1.5 metres away. Drop it here: the AI removes the background, finds your face and frames your head at the size the rules ask for, ${s.wMm}×${s.hMm} mm, which is ${px} pixels at 300 DPI. You can switch to any of the other ${PHOTO_SPECS.length - 1} countries and sizes at any time.
+
+Download one photo for an online application, or a 4×6 inch sheet with several copies and cut lines to print at any photo kiosk or pharmacy. Rules change, so always check the current official guidance before you apply.`,
+    faq: [
+      { q: `What size is a ${title.split(' (')[0]}?`, a: `${s.wMm}×${s.hMm} mm, or ${px} pixels at 300 DPI.` },
+      { q: 'Will it be accepted?', a: 'The size and head position follow the published rules, but the photo itself must also meet them: even light, a neutral expression and a plain front view. Check the official guidance before submitting.' },
+    ],
+  });
+}));

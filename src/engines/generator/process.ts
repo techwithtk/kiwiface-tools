@@ -44,7 +44,31 @@ export function lorem(paragraphs: number): string {
   return Array.from({ length: paragraphs }, () => Array.from({ length: 4 + randomIndex(3) }, sentence).join(' ')).join('\n\n');
 }
 
-export type GeneratorKind = 'uuid-v4' | 'uuid-v7' | 'password' | 'lorem';
+const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** ULID: 48-bit millisecond timestamp + 80 random bits, Crockford Base32, 26 characters, sortable by time. */
+export function ulid(now: number = Date.now()): string {
+  if (!Number.isInteger(now) || now < 0 || now > 2 ** 48 - 1) throw new Error('ULID time must be a whole number of milliseconds between 0 and 2^48-1');
+  let t = now, time = '';
+  for (let i = 0; i < 10; i++) { time = CROCKFORD[t % 32] + time; t = Math.floor(t / 32); }
+  return time + Array.from({ length: 16 }, () => CROCKFORD[randomIndex(32)]).join('');
+}
+
+/** Decode the timestamp part of a ULID. */
+export function ulidTime(id: string): number {
+  return [...id.slice(0, 10).toUpperCase()].reduce((a, c) => a * 32 + CROCKFORD.indexOf(c), 0);
+}
+
+const NANO = 'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict';
+
+/** NanoID: URL-safe random ID, 21 characters by default (about 126 bits of randomness). */
+export function nanoid(size = 21, alphabet = NANO): string {
+  if (!alphabet.length) throw new Error('Alphabet cannot be empty');
+  const n = Math.max(1, Math.min(Math.floor(size), 256));
+  return Array.from({ length: n }, () => alphabet[randomIndex(alphabet.length)]).join('');
+}
+
+export type GeneratorKind = 'uuid-v4' | 'uuid-v7' | 'password' | 'lorem' | 'ulid' | 'nanoid';
 
 export function generate(kind: GeneratorKind, opts: Record<string, unknown>, count: number): string[] {
   const one = (): string => {
@@ -57,6 +81,8 @@ export function generate(kind: GeneratorKind, opts: Record<string, unknown>, cou
           digits: opts.digits !== false, symbols: opts.symbols !== false,
         });
       case 'lorem': return lorem(Number(opts.paragraphs ?? 3));
+      case 'ulid': return ulid();
+      case 'nanoid': return nanoid(Number(opts.size ?? 21), String(opts.alphabet ?? NANO));
     }
   };
   return Array.from({ length: Math.max(1, Math.min(count, 1000)) }, one);

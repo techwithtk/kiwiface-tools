@@ -60,6 +60,8 @@ export async function probe(file: File): Promise<VideoInfo> {
 export interface ConvertOptions {
   to: VideoContainer | AudioContainer;
   quality?: QualityLevel;
+  /** Exact bitrates in bits per second, for a target file size. */
+  bitrate?: { video: number; audio: number };
   height?: number;
   width?: number;
   trim?: { start: number; end: number };
@@ -83,7 +85,7 @@ export function convert(file: File, o: ConvertOptions, onProgress: Progress): Jo
     }
     const input = open(file);
     const output = new Output({ format: outputFormat(o.to), target: new BufferTarget() });
-    const reencode = !!(o.quality || o.height || o.width || o.rotate || o.flip || o.crop);
+    const reencode = !!(o.quality || o.bitrate || o.height || o.width || o.rotate || o.flip || o.crop);
     // MP4 and MOV get H.264 + AAC unless the source already uses codecs every player knows,
     // so a WebM turned into MP4 really plays on iPhones and in QuickTime.
     const apple = o.to === 'mp4' || o.to === 'mov';
@@ -99,12 +101,13 @@ export function convert(file: File, o: ConvertOptions, onProgress: Progress): Jo
         ...(o.rotate || o.flip ? { allowTransformationMetadata: false } : {}),
         ...(o.width || o.height ? { width: o.width, height: o.height, fit: 'contain' as const } : {}),
         ...(o.quality ? { quality: QUALITY[o.quality] } : {}),
+        ...(o.bitrate ? { bitrate: o.bitrate.video } : {}),
         ...(o.rotate ? { rotate: o.rotate } : {}),
         ...(o.flip ? { flip: true } : {}),
         ...(o.crop ? { crop: o.crop } : {}),
         ...(reencode ? { forceTranscode: true } : {}),
       },
-      audio: o.mute ? { discard: true } : { ...(aCodec ? { codec: aCodec } : {}), ...(o.quality ? { quality: QUALITY[o.quality] } : {}) },
+      audio: o.mute ? { discard: true } : { ...(aCodec ? { codec: aCodec } : {}), ...(o.quality ? { quality: QUALITY[o.quality] } : {}), ...(o.bitrate ? { bitrate: o.bitrate.audio } : {}) },
     });
     if (canceled) throw new Error('Canceled.');
     if (!conversion.isValid) {

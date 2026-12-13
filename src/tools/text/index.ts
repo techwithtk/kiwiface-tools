@@ -1,5 +1,6 @@
 import type { FaqItem, ToolDef } from '../types';
 import { FONT_STYLES } from '../../engines/text-transform/ops/text';
+import { extraTextTools } from './extra';
 
 const PRIV = 'Everything runs in your browser as you type or paste. Your text is never uploaded, so it is safe for private notes, code and client documents. You can also open a .txt file or download the result.';
 
@@ -518,4 +519,5 @@ ${FONT_FAMILY}`,
     ],
   }),
   ...fontTools,
+  ...extraTextTools,
 ];

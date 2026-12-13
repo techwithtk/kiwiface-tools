@@ -44,3 +44,13 @@ describe('fitBox', () => {
     expect(fitBox(2000, 1000, 300, 700, 'stretch').dst).toEqual({ x: 0, y: 0, width: 300, height: 700 });
   });
 });
+
+import { nextQuality, shrinkFactor } from './plan';
+describe('target size helpers', () => {
+  it('bisects quality', () => { expect(nextQuality(0.3, 0.9)).toBe(0.6); });
+  it('shrinks more when far over the target, never below 0.3 or above 0.95', () => {
+    expect(shrinkFactor(400_000, 100_000)).toBeCloseTo(0.475, 3);
+    expect(shrinkFactor(10_000_000, 10_000)).toBe(0.3);
+    expect(shrinkFactor(50_000, 100_000)).toBe(0.95);
+  });
+});

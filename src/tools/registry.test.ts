@@ -59,7 +59,7 @@ describe('registry', () => {
   it('has creator tools with known ops and options', async () => {
     const { PLATFORMS } = await import('../engines/creator/plan');
     const { STYLES } = await import('../engines/creator/Ui');
-    const cr = tools.filter((t) => t.category === 'creator');
+    const cr = tools.filter((t) => t.category === 'creator' && t.engine === 'creator');
     expect(cr.length).toBeGreaterThanOrEqual(28);
     for (const t of cr) {
       expect(t.engine, t.slug).toBe('creator');
@@ -94,6 +94,17 @@ describe('registry', () => {
   it('every text-transform tool points to a real op', () => {
     for (const t of tools.filter((t) => t.engine === 'text-transform')) {
       expect(ops[String(t.params.op)], t.slug).toBeTypeOf('function');
+    }
+  });
+  it('has studio tools with known ops and effects', async () => {
+    const { LOOKS } = await import('../engines/studio/looks');
+    const st = tools.filter((t) => t.engine === 'studio');
+    expect(st.length).toBeGreaterThanOrEqual(55);
+    const fx = [...Object.keys(LOOKS), 'duotone', 'glitch', 'vhs', 'splash', 'halftone', 'posterize', 'solarize', 'rgbsplit', 'glow', 'vignette', 'grain', 'overlay', 'infrared', 'thermal'];
+    const modes: Record<string, string[]> = { frame: ['border', 'gallery', 'polaroid', 'round', 'circle', 'shadow', 'fit'], text: ['text', 'watermark', 'logo', 'date', 'caption'], collage: ['grid', 'vertical', 'horizontal', 'beforeafter'], split: ['grid', 'carousel', 'free'], quote: ['quote', 'text', 'wallpaper', 'carousel'] };
+    for (const t of st) {
+      if (t.params.op === 'look') expect(fx, t.slug).toContain(t.params.fx);
+      else expect(modes[String(t.params.op)], t.slug).toContain(t.params.mode);
     }
   });
   it('every tool meets the SEO bar', () => {

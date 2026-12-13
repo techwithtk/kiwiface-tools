@@ -99,3 +99,15 @@ export function validateTrim(start: number, end: number, duration: number): stri
   if (duration && start >= duration) return `Start is past the end of the video (${formatTime(duration)}).`;
   return '';
 }
+
+/**
+ * Bitrates and height for a video that should end up under `mb` megabytes.
+ * Leaves 6% for the container and keeps audio small when the budget is tight.
+ */
+export function targetPlan(mb: number, seconds: number, srcHeight: number): { video: number; audio: number; height: number } {
+  const total = (mb * 1_000_000 * 8 * 0.94) / Math.max(1, seconds);
+  const audio = total > 1_000_000 ? 128_000 : total > 400_000 ? 96_000 : 48_000;
+  const video = Math.max(80_000, Math.floor(total - audio));
+  const want = video >= 4_000_000 ? 1080 : video >= 1_800_000 ? 720 : video >= 800_000 ? 480 : video >= 350_000 ? 360 : 240;
+  return { video, audio, height: Math.min(srcHeight || want, want) };
+}
