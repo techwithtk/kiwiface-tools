@@ -44,6 +44,9 @@ const total = tools.length.toLocaleString('en-US');
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 rounded-full bg-core px-4 py-2 font-semibold">Skip to content</a>
     <header class="sticky top-0 z-30 border-b-[2.5px] border-seed bg-flesh text-seed">
       <div class="mx-auto max-w-7xl h-16 px-4 md:px-6 flex items-center gap-3">
+        <button type="button" data-menu-open aria-controls="menu" aria-expanded="false" class="inline-flex items-center gap-2 rounded-full bg-seed text-flesh px-4 h-10 font-semibold cursor-pointer hover:bg-leaf hover:text-white">
+          <span set:html={svg('menu', 18)} /><span class="hidden sm:inline">All tools</span>
+        </button>
         <a href="/" class="flex items-center gap-2 shrink-0" aria-label="KiwiFace home">
           <img src="/favicon.svg" alt="" width="34" height="34" />
           <span class="font-display text-[26px] leading-none tracking-tight hidden sm:inline">kiwiface</span>
@@ -51,17 +54,14 @@ const total = tools.length.toLocaleString('en-US');
         <div class="flex-1 flex justify-center min-w-0"><CommandPalette client:idle /></div>
         <button type="button" data-search-open class="md:hidden grid place-items-center size-10 rounded-full bg-panel press cursor-pointer" aria-label="Search tools" set:html={svg('search', 20)} />
         <button type="button" data-install hidden class="max-lg:!hidden rounded-full bg-core px-4 py-1.5 font-semibold press cursor-pointer">Install app</button>
-        <button type="button" data-menu-open aria-controls="menu" aria-expanded="false" class="inline-flex items-center gap-2 rounded-full bg-seed text-flesh px-4 h-10 font-semibold cursor-pointer hover:bg-leaf hover:text-white">
-          <span set:html={svg('menu', 18)} /><span class="hidden sm:inline">All tools</span>
-        </button>
       </div>
     </header>
 
     <div id="menu" hidden class="fixed inset-0 z-40 overflow-y-auto bg-paper">
       <div class="mx-auto max-w-7xl px-4 md:px-6 py-6">
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <button type="button" data-menu-close class="grid place-items-center size-11 shrink-0 rounded-full bg-panel press cursor-pointer" aria-label="Close menu" set:html={svg('close', 22)} />
           <p class="display text-4xl md:text-5xl">Pick a stall</p>
-          <button type="button" data-menu-close class="grid place-items-center size-11 rounded-full bg-panel press cursor-pointer" aria-label="Close menu" set:html={svg('close', 22)} />
         </div>
         <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cats.map((c) => (
