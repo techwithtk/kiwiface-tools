@@ -34,16 +34,16 @@ export default function CommandPalette() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}
-        class="w-full flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-[15px] text-mute hover:border-kiwi-500 cursor-pointer">
+        class="hidden md:flex w-full max-w-lg items-center gap-2.5 rounded-full border-2 border-seed bg-panel px-4 h-10 text-[15px] text-mute hover:bg-core dark:hover:bg-panel cursor-pointer">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-        <span class="flex-1 text-left">Search tools</span>
-        <kbd class="rounded border border-line bg-panel px-1.5 text-xs font-sans">⌘K</kbd>
+        <span class="flex-1 text-left">Search tools, like "compress pdf"</span>
+        <kbd class="rounded-md border border-line bg-paper px-1.5 text-xs font-sans">⌘K</kbd>
       </button>
       {open && (
-        <div class="fixed inset-0 z-50 bg-ink/40 flex items-start justify-center pt-24 px-4" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-label="Search tools" class="w-full max-w-xl rounded-xl border border-line bg-panel shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <input ref={inputRef} value={q} placeholder="Search 1,000+ tools" aria-label="Search"
-              class="w-full rounded-t-xl bg-transparent px-4 py-3.5 text-lg outline-none border-b border-line"
+        <div class="fixed inset-0 z-50 bg-seed/50 flex items-start justify-center pt-20 px-4" onClick={() => setOpen(false)}>
+          <div role="dialog" aria-label="Search tools" class="board w-full max-w-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <input ref={inputRef} value={q} placeholder="What do you want to do?" aria-label="Search"
+              class="w-full bg-transparent px-5 py-4 text-xl outline-none border-b-2 border-seed"
               onInput={(e) => setQ((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => {
                 if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, list.length - 1)); }
@@ -53,7 +53,7 @@ export default function CommandPalette() {
             <ul class="max-h-96 overflow-auto py-2">
               {list.length === 0 && <li class="px-4 py-2 text-sm text-zinc-500">No tools found</li>}
               {list.map((e, i) => (
-                <li key={e.slug}><a href={`/tools/${e.slug}/`} class={`block px-4 py-2 ${i === sel ? 'bg-lime/60' : ''}`}>
+                <li key={e.slug}><a href={`/tools/${e.slug}/`} class={`block px-4 py-2 ${i === sel ? 'bg-core dark:bg-lime' : ''}`}>
                   <span class="font-medium">{e.title}</span> <span class="block text-sm text-mute truncate">{e.summary}</span>
                 </a></li>
               ))}

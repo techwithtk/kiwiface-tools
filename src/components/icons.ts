@@ -25,23 +25,24 @@ export const ICONS: Record<string, string> = {
   developer: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/>',
 };
 
-// One tint per category so the sidebar can be scanned by colour.
+// One fruit-stand colour per category: bright sticker fills, seed-dark ink on top.
+const S = '#22190f';
 export const TINTS: Record<string, { bg: string; fg: string }> = {
-  pdf: { bg: '#fbe1dc', fg: '#b4402e' },
-  image: { bg: '#dfe9fb', fg: '#2f5fb3' },
-  converter: { bg: '#fdeccf', fg: '#a0610f' },
-  calculator: { bg: '#e6e1f8', fg: '#5a46a8' },
-  text: { bg: '#f6efc4', fg: '#7d6a0c' },
-  color: { bg: '#f8dcec', fg: '#a3336f' },
-  qr: { bg: '#e4e6e0', fg: '#3a4231' },
-  random: { bg: '#d8f1ec', fg: '#1d7a68' },
-  developer: { bg: '#dcedc0', fg: '#4a7719' },
-  ai: { bg: '#ffe0f0', fg: '#b0237a' },
-  video: { bg: '#d9ecfb', fg: '#155f96' },
-  audio: { bg: '#ffe8d6', fg: '#b3541e' },
-  ocr: { bg: '#e0f2fe', fg: '#0369a1' },
-  speech: { bg: '#ede9fe', fg: '#6d28d9' },
-  creator: { bg: '#ffe4e6', fg: '#be123c' },
+  pdf: { bg: '#ff8a7a', fg: S },        // strawberry
+  image: { bg: '#8fb8ff', fg: S },      // blueberry
+  converter: { bg: '#ffb347', fg: S },  // orange
+  calculator: { bg: '#c4a8ff', fg: S }, // grape
+  text: { bg: '#ffe066', fg: S },       // lemon
+  color: { bg: '#ff9ed2', fg: S },      // dragon fruit
+  qr: { bg: '#d6cfbf', fg: S },         // fig
+  random: { bg: '#7fe0c4', fg: S },     // mint
+  developer: { bg: '#a3d94b', fg: S },  // kiwi
+  ai: { bg: '#ff7eb6', fg: S },         // raspberry
+  video: { bg: '#6ec3ff', fg: S },      // plum sky
+  audio: { bg: '#ffc59e', fg: S },      // apricot
+  ocr: { bg: '#9fe7ff', fg: S },        // ice
+  speech: { bg: '#d9b8ff', fg: S },     // lavender
+  creator: { bg: '#ff6f61', fg: S },    // watermelon
 };
 
 export const svg = (name: string, size = 18) =>

@@ -14,12 +14,12 @@ const nets = [
 ---
 <div class="kf-share mt-6 flex flex-wrap items-center gap-2" data-title={title}>
   <span class="text-sm font-semibold mr-1">Know someone who needs this? Share it free:</span>
-  <button type="button" data-native class="hidden rounded-full bg-kiwi-600 text-white px-3.5 py-1.5 text-sm font-semibold hover:bg-kiwi-700 cursor-pointer">Share…</button>
+  <button type="button" data-native class="hidden rounded-full bg-leaf text-white px-3.5 py-1.5 text-sm font-semibold press cursor-pointer">Share…</button>
   {nets.map((n) => (
-    <a data-net={n.id} target="_blank" rel="noopener" class="rounded-full border border-line px-3 py-1.5 text-sm font-medium hover:text-white hover:bg-(--c) hover:border-(--c) transition-colors"
+    <a data-net={n.id} target="_blank" rel="noopener" class="rounded-full border-2 border-seed bg-panel px-3 py-1 text-sm font-semibold hover:text-white hover:bg-(--c) transition-colors"
       style={`--c:${n.color}`}>{n.label}</a>
   ))}
-  <button type="button" data-copy class="rounded-full border border-line px-3 py-1.5 text-sm font-medium hover:bg-kiwi-50 dark:hover:bg-kiwi-900 cursor-pointer">Copy link</button>
+  <button type="button" data-copy class="rounded-full border-2 border-seed bg-core text-seed px-3 py-1 text-sm font-semibold cursor-pointer">Copy link</button>
 </div>
 <script is:inline>
   document.querySelectorAll('.kf-share').forEach((bar) => {

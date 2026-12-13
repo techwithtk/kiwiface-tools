@@ -1,75 +1,114 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource/bagel-fat-one/latin-400.css";
+@import "@fontsource-variable/gabarito/index.css";
 
-/* KiwiFace palette: clean white page, fresh kiwi green for actions,
-   a lime marker for highlights, neutral greys for text. */
+/* KiwiFace: colours cut straight from a kiwi.
+   flesh green, leaf green for actions, seed brown-black for ink and outlines,
+   core yellow for highlights, skin brown for warm accents. */
 @theme {
-  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Gabarito Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bagel Fat One', 'Gabarito Variable', ui-sans-serif, sans-serif;
 
-  --color-paper: #ffffff;
-  --color-panel: #f4f7f2;
-  --color-line: #e3e8e1;
-  --color-ink: #111827;
-  --color-mute: #4b5563;
-  --color-skin: #7a5a36;
-  --color-lime: #d9f99d;
+  --color-flesh: #a3d94b;
+  --color-leaf: #2d6a1e;
+  --color-seed: #22190f;
+  --color-core: #fff3b0;
+  --color-skin: #8a5a2e;
 
-  --color-kiwi-50: #f0fdf4;
-  --color-kiwi-100: #dcfce7;
-  --color-kiwi-200: #bbf7d0;
-  --color-kiwi-500: #22c55e;
-  --color-kiwi-600: #16a34a;
-  --color-kiwi-700: #15803d;
-  --color-kiwi-800: #166534;
-  --color-kiwi-900: #14532d;
+  --color-paper: #f7fbef;
+  --color-panel: #ffffff;
+  --color-line: #d9e3c8;
+  --color-ink: #22190f;
+  --color-mute: #5b5446;
+  --color-lime: #fff3b0;
 
-  /* Tool UIs use zinc; keep it a clean neutral grey. */
-  --color-zinc-50: #f9fafb;
-  --color-zinc-100: #f3f4f6;
-  --color-zinc-200: #e5e7eb;
-  --color-zinc-300: #d1d5db;
-  --color-zinc-400: #9ca3af;
-  --color-zinc-500: #6b7280;
-  --color-zinc-600: #4b5563;
-  --color-zinc-700: #374151;
-  --color-zinc-800: #1f2937;
-  --color-zinc-900: #111827;
-  --color-zinc-950: #0b0f14;
+  /* Buttons and accents inside every tool use kiwi-*. */
+  --color-kiwi-50: #f1f9e2;
+  --color-kiwi-100: #e2f3c4;
+  --color-kiwi-200: #cdeb98;
+  --color-kiwi-500: #7cbb2c;
+  --color-kiwi-600: #2d6a1e;
+  --color-kiwi-700: #235417;
+  --color-kiwi-800: #1b4112;
+  --color-kiwi-900: #13300c;
+
+  /* Tool UIs use zinc for borders and quiet text: a warm, seed-tinted grey. */
+  --color-zinc-50: #fbfaf6;
+  --color-zinc-100: #f3f1ea;
+  --color-zinc-200: #e6e2d6;
+  --color-zinc-300: #d3cdbd;
+  --color-zinc-400: #a59e8c;
+  --color-zinc-500: #776f5e;
+  --color-zinc-600: #5b5446;
+  --color-zinc-700: #423c31;
+  --color-zinc-800: #2e2920;
+  --color-zinc-900: #22190f;
+  --color-zinc-950: #170f08;
 }
 
+/* Dark mode is the inside of the skin: warm brown, never plain black. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #0c0f0d;
-    --color-panel: #151a16;
-    --color-line: #262d28;
-    --color-ink: #f3f4f6;
-    --color-mute: #9ca3af;
-    --color-lime: #3f6212;
+    --color-paper: #1c140c;
+    --color-panel: #281d12;
+    --color-line: #47372a;
+    --color-ink: #fbf4e2;
+    --color-mute: #c9bda4;
+    --color-lime: #4d5a1d;
+    --color-seed: #0f0a05;
+    --color-kiwi-500: #a3d94b;
   }
 }
 
 html { color-scheme: light dark; }
 body { font-optical-sizing: auto; }
 
-/* Display type: heavy, slightly condensed, tight. Page titles only. */
+/* Headlines: chunky Bagel, tight. Page titles and section heads only. */
 .display {
-  font-weight: 800;
-  font-stretch: 88%;
-  letter-spacing: -0.028em;
-  line-height: 0.94;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
 }
 
-/* Highlighter stroke behind a short phrase. */
+/* Highlighter stroke in core yellow behind a short phrase. */
 .mark {
-  background: linear-gradient(transparent 20%, var(--color-lime) 20%, var(--color-lime) 90%, transparent 90%);
+  background: linear-gradient(transparent 22%, var(--color-core) 22%, var(--color-core) 88%, transparent 88%);
   padding-inline: 0.06em;
   box-decoration-break: clone;
 }
+@media (prefers-color-scheme: dark) { .mark { background: none; color: var(--color-flesh); } }
 
-:focus-visible { outline: 2px solid var(--color-kiwi-500); outline-offset: 2px; }
+/* The cutting board every tool sits on: thick seed outline and a hard shadow. */
+.board {
+  background: var(--color-panel);
+  border: 2.5px solid var(--color-seed);
+  border-radius: 22px;
+  box-shadow: 7px 7px 0 var(--color-seed);
+}
 
-/* The kiwi-slice drop target turns its seeds when a file is dragged over it. */
+/* Fruit-stand sticker: an oval label with a printed code. */
+.sticker {
+  border: 2.5px solid var(--color-seed);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--color-seed);
+}
+
+/* Buttons that press down when you click them. */
+.press { box-shadow: 3px 3px 0 var(--color-seed); border: 2px solid var(--color-seed); }
+.press:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--color-seed); }
+
+:focus-visible { outline: 3px solid var(--color-kiwi-500); outline-offset: 2px; }
+
 @media (prefers-reduced-motion: no-preference) {
+  .press { transition: transform 80ms ease-out, box-shadow 80ms ease-out; }
+  /* The kiwi slice turns its seeds when a file is dragged over it. */
   .kiwi-seeds { transition: transform 700ms cubic-bezier(.2,.8,.2,1); transform-origin: 50% 50%; transform-box: fill-box; }
   .kiwi-drop[data-over='true'] .kiwi-seeds { transform: rotate(36deg) scale(1.05); }
+  /* The one orchestrated moment: on the home page the kiwi rolls in once. */
+  .kiwi-roll { animation: kiwi-roll 900ms cubic-bezier(.2,.9,.25,1.15) both; }
+  @keyframes kiwi-roll { from { transform: translateX(40%) rotate(160deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* Stickers straighten up when pointed at. */
+  .tilt { transition: transform 160ms ease-out; }
+  .tilt:hover, .tilt:focus-visible { transform: rotate(0deg) scale(1.04) !important; }
 }

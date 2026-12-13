@@ -62,7 +62,7 @@ export default function FilePicker({ accept, multiple, onFiles, label }: Props) 
       {note && <p class="rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-sm" role="status">{note}</p>}
       {from && <p class="rounded-lg bg-kiwi-50 dark:bg-kiwi-900 text-kiwi-800 dark:text-kiwi-100 px-3 py-2 text-sm" role="status">Opened <strong>{from}</strong> from your last step.</p>}
       <label
-        class={`grid place-items-center gap-1 rounded-xl border-2 border-dashed p-8 text-center cursor-pointer ${over ? 'border-kiwi-500 bg-kiwi-50 dark:bg-kiwi-900' : 'border-zinc-300 dark:border-zinc-700'}`}
+        class={`grid place-items-center gap-1 rounded-2xl border-[2.5px] border-dashed p-10 text-center cursor-pointer ${over ? 'border-seed bg-core dark:bg-kiwi-900' : 'border-seed/50 bg-paper hover:bg-core/60 dark:hover:bg-zinc-800'}`}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); const f = [...(e.dataTransfer?.files ?? [])]; if (f.length) void take(f); }}>

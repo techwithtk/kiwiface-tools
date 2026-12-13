@@ -16,24 +16,33 @@ const groups = cat.id === 'converter'
   ? QUANTITIES.map((q) => ({ name: q.name, items: list.filter((t) => t.params.quantity === q.id) })).filter((g) => g.items.length)
   : [{ name: '', items: list }];
 const tint = TINTS[cat.id];
+const id = (n: string) => n.toLowerCase().replace(/\s+/g, '-');
 ---
-<Base active={cat.id} crumbs={[{ label: cat.name }]} title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`} ogImage={`/og/c/${cat.id}.jpg`}>
-  <header class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 items-center">
-    <span class="grid place-items-center size-16 md:size-20 rounded-2xl" style={`background:${tint.bg};color:${tint.fg}`} set:html={svg(cat.id, 36)} />
-    <h1 class="display text-[clamp(2.8rem,6vw,5rem)]">{cat.name} tools</h1>
-    <p class="col-span-2 text-xl text-mute max-w-2xl">{cat.description} <span class="text-ink font-semibold">{list.length} tools</span>, all running in your browser.</p>
+<Base bleed active={cat.id} title={`${list.length} free ${cat.name} tools: KiwiFace`} description={`${cat.description} ${list.length} free tools that run in your browser.`} ogImage={`/og/c/${cat.id}.jpg`}>
+  <header class="border-b-[2.5px] border-seed" style={`background:${tint.bg};color:${tint.fg}`}>
+    <div class="mx-auto max-w-7xl px-4 md:px-6 py-10 md:py-14 grid gap-5">
+      <nav aria-label="Breadcrumb" class="text-sm font-semibold"><a href="/" class="underline underline-offset-4">Home</a><span class="mx-2">/</span><span>{cat.name}</span></nav>
+      <div class="flex flex-wrap items-center gap-5">
+        <span class="grid place-items-center size-16 md:size-20 rounded-full bg-white border-[2.5px] border-seed text-seed shadow-[4px_4px_0_#22190f]" set:html={svg(cat.id, 36)} />
+        <h1 class="display text-[clamp(2.8rem,6.5vw,5.4rem)]">{cat.name}</h1>
+      </div>
+      <p class="text-xl max-w-2xl font-medium">{cat.description}</p>
+      <p><span class="sticker inline-block bg-white text-seed px-4 py-1 font-bold">{list.length} tools, all in your browser</span></p>
+      {groups.length > 1 && (
+        <nav aria-label="Jump to group" class="flex flex-wrap gap-2 pt-2">
+          {groups.map((g) => <a href={`#${id(g.name)}`} class="rounded-full bg-white text-seed px-3 py-1 text-sm font-semibold press">{g.name} <span class="opacity-60 tabular-nums">{g.items.length}</span></a>)}
+        </nav>
+      )}
+    </div>
   </header>
-  {groups.length > 1 && (
-    <nav aria-label="Jump to group" class="mt-8 flex flex-wrap gap-2">
-      {groups.map((g) => <a href={`#${g.name.toLowerCase().replace(/\s+/g, '-')}`} class="rounded-full border border-line bg-panel px-3 py-1 text-sm hover:border-kiwi-500">{g.name} <span class="text-mute tabular-nums">{g.items.length}</span></a>)}
-    </nav>
-  )}
-  {groups.map((g) => (
-    <section class="mt-10">
-      {g.name && <h2 class="text-2xl font-bold tracking-tight mb-2 scroll-mt-20" style="font-stretch: 85%" id={g.name.toLowerCase().replace(/\s+/g, '-')}>{g.name} <span class="text-base font-normal text-mute">{g.items.length}</span></h2>}
-      <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-line">
-        {g.items.map((t) => <li class="border-b border-line"><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
-      </ul>
-    </section>
-  ))}
+  <div class="mx-auto max-w-7xl px-4 md:px-6 py-10">
+    {groups.map((g) => (
+      <section class="mb-10">
+        {g.name && <h2 class="display text-3xl mb-3 scroll-mt-24" id={id(g.name)}>{g.name}</h2>}
+        <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t-2 border-seed/15">
+          {g.items.map((t) => <li class="border-b-2 border-seed/15"><ToolCard slug={t.slug} title={t.title} summary={t.summary} /></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
 </Base>

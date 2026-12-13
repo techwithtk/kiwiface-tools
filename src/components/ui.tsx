@@ -1,10 +1,10 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 
-export const btn = 'inline-flex items-center gap-1 rounded-lg border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-kiwi-500 disabled:opacity-50 cursor-pointer';
-export const btnPrimary = 'inline-flex items-center gap-1 rounded-lg bg-kiwi-600 text-white px-3 py-1.5 text-sm hover:bg-kiwi-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-kiwi-500 cursor-pointer';
-export const area = 'w-full min-h-48 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3 font-mono text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-kiwi-500';
-export const input = 'rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-kiwi-500';
+export const btn = 'inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-seed bg-white dark:bg-zinc-800 px-3.5 py-1.5 text-sm font-semibold hover:bg-core dark:hover:bg-zinc-700 focus:outline-none focus-visible:ring-3 focus-visible:ring-kiwi-500 disabled:opacity-50 cursor-pointer';
+export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 rounded-full bg-kiwi-600 text-white px-4 py-2 text-sm font-semibold press hover:bg-kiwi-700 focus:outline-none focus-visible:ring-3 focus-visible:ring-kiwi-500 disabled:opacity-60 cursor-pointer';
+export const area = 'w-full min-h-48 rounded-xl border-2 border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3 font-mono text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-kiwi-500';
+export const input = 'rounded-xl border-2 border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-kiwi-500';
 
 export function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);

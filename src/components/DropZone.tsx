@@ -14,7 +14,7 @@ const SEEDS = Array.from({ length: 34 }, (_, i) => {
 
 function KiwiSlice() {
   return (
-    <svg viewBox="0 0 200 200" class="w-full h-auto drop-shadow-[0_18px_30px_rgba(60,80,20,0.25)]" aria-hidden="true">
+    <svg viewBox="0 0 200 200" class="w-full h-auto" aria-hidden="true">
       <defs>
         <radialGradient id="flesh" cx="50%" cy="50%" r="50%">
           <stop offset="0.22" stop-color="#f7fee7" />
@@ -23,7 +23,7 @@ function KiwiSlice() {
           <stop offset="1" stop-color="#22c55e" />
         </radialGradient>
       </defs>
-      <circle cx="100" cy="100" r="98" fill="#7a5a36" />
+      <circle cx="100" cy="100" r="98.5" fill="#8a5a2e" stroke="#22190f" stroke-width="3" />
       <circle cx="100" cy="100" r="91" fill="#86efac" />
       <circle cx="100" cy="100" r="88" fill="url(#flesh)" />
       <g stroke="#f0fdf4" stroke-opacity="0.55" stroke-width="1">
@@ -56,7 +56,7 @@ export default function DropZone() {
     <div class="grid gap-4 justify-items-center">
       <label
         data-over={String(over)}
-        class="kiwi-drop relative block w-full max-w-[240px] sm:max-w-[340px] cursor-pointer rounded-full focus-within:outline-2 focus-within:outline-kiwi-500 focus-within:outline-offset-4"
+        class="kiwi-drop kiwi-roll relative block w-full max-w-[260px] sm:max-w-[420px] cursor-pointer rounded-full [filter:drop-shadow(9px_9px_0_#22190f)] focus-within:outline-4 focus-within:outline-kiwi-500 focus-within:outline-offset-4"
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer?.files[0]); }}>
@@ -65,8 +65,8 @@ export default function DropZone() {
         <span class="sr-only">Choose a file</span>
       </label>
       <div class="text-center">
-        <p class="text-2xl font-bold tracking-tight" style="font-stretch: 85%">{over ? 'Let go to drop it' : 'Drop any file on the kiwi'}</p>
-        <p class="text-mute">Pick a tool and your file opens in it. It never leaves your device.</p>
+        <p class="display text-3xl">{over ? 'Let go to drop it' : 'Drop any file on the kiwi'}</p>
+        <p class="text-mute">We suggest tools for it. The file never leaves your device.</p>
       </div>
       {file && (
         <div class="w-full max-w-md text-center text-sm" aria-live="polite">
@@ -74,7 +74,7 @@ export default function DropZone() {
             <>
               <p class="mb-2 text-mute">Tools for <strong class="text-ink">{file.name}</strong></p>
               <ul class="flex flex-wrap justify-center gap-2">
-                {matches.map((m) => <li key={m.slug}><a class="inline-block rounded-full border border-line bg-panel px-3 py-1 hover:border-kiwi-500 hover:bg-kiwi-50" href={`/tools/${m.slug}/?file=last`}>{m.title}</a></li>)}
+                {matches.map((m) => <li key={m.slug}><a class="inline-block rounded-full bg-panel px-3 py-1 font-semibold press hover:bg-core" href={`/tools/${m.slug}/?file=last`}>{m.title}</a></li>)}
               </ul>
             </>
           ) : <p class="text-mute">No tools open <strong class="text-ink">{file.name}</strong> yet.</p>}
